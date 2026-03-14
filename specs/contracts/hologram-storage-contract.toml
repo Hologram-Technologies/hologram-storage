@@ -1,0 +1,135 @@
+id = "hologram-storage-contract"
+title = "Hologram Storage Library Contract"
+scope = "Contract for hologram-storage library covering content addressing, compression, blob storage, and key-value operations"
+status = "draft"
+stability = "experimental"
+version = "0.1.0"
+
+[[invariants]]
+id = "inv-001"
+description = "Content addresses must be deterministic - same content always produces same address"
+severity = "required"
+test_tags = ["conformance.addressing"]
+
+[[invariants]]
+id = "inv-002"
+description = "Compressed data must be decompressible to original content without loss"
+severity = "required"
+test_tags = ["conformance.compression"]
+
+[[invariants]]
+id = "inv-003"
+description = "Storage operations must be atomic - partial writes are not visible"
+severity = "required"
+test_tags = ["conformance.atomicity"]
+
+[[invariants]]
+id = "inv-004"
+description = "Key-value operations must maintain consistency across concurrent access"
+severity = "required"
+test_tags = ["conformance.consistency"]
+
+[[invariants]]
+id = "inv-005"
+description = "Content addressing must be collision-resistant"
+severity = "required"
+test_tags = ["safety.addressing"]
+
+[[required_semantics]]
+id = "req-001"
+description = "Library must provide content-addressed blob storage with deterministic addressing"
+test_tags = ["conformance.blob-storage"]
+
+[[required_semantics]]
+id = "req-002"
+description = "Library must provide hologram compression and decompression functionality"
+test_tags = ["conformance.compression"]
+
+[[required_semantics]]
+id = "req-003"
+description = "Library must provide key-value storage operations (get, set, delete)"
+test_tags = ["conformance.kv-operations"]
+
+[[required_semantics]]
+id = "req-004"
+description = "Library must handle storage errors gracefully with appropriate error types"
+test_tags = ["conformance.error-handling"]
+
+[[required_semantics]]
+id = "req-005"
+description = "Library must validate content integrity using content addresses"
+test_tags = ["conformance.integrity"]
+
+[[forbidden_semantics]]
+id = "forbid-001"
+description = "Library must not allow modification of stored blobs after insertion"
+test_tags = ["safety.immutability"]
+
+[[forbidden_semantics]]
+id = "forbid-002"
+description = "Library must not expose raw storage internals through public API"
+test_tags = ["safety.encapsulation"]
+
+[[forbidden_semantics]]
+id = "forbid-003"
+description = "Library must not perform blocking I/O operations on async contexts without proper yielding"
+test_tags = ["safety.async"]
+
+[[forbidden_semantics]]
+id = "forbid-004"
+description = "Library must not return different content addresses for identical data"
+test_tags = ["safety.addressing"]
+
+[[edge_cases]]
+id = "edge-001"
+description = "Empty blob storage and retrieval"
+
+[[edge_cases]]
+id = "edge-002"
+description = "Maximum size blob handling near system limits"
+
+[[edge_cases]]
+id = "edge-003"
+description = "Concurrent access to same key-value pairs"
+
+[[edge_cases]]
+id = "edge-004"
+description = "Compression of already compressed or random data"
+
+[[edge_cases]]
+id = "edge-005"
+description = "Storage operations during low disk space conditions"
+
+[[examples]]
+title = "Basic blob storage"
+code = """
+use hologram_storage::{Storage, ContentAddress};
+
+let storage = Storage::new();
+let data = b"Hello, hologram!";
+let address: ContentAddress = storage.store_blob(data).await?;
+let retrieved = storage.get_blob(&address).await?;
+assert_eq!(data, &retrieved[..]);
+"""
+
+[[examples]]
+title = "Key-value operations"
+code = """
+use hologram_storage::Storage;
+
+let storage = Storage::new();
+storage.set("user:123", b"user_data").await?;
+let value = storage.get("user:123").await?;
+storage.delete("user:123").await?;
+"""
+
+[[examples]]
+title = "Compression workflow"
+code = """
+use hologram_storage::{Storage, compress_hologram, decompress_hologram};
+
+let original_data = b"Large repetitive data...";
+let compressed = compress_hologram(original_data)?;
+let decompressed = decompress_hologram(&compressed)?;
+assert_eq!(original_data, &decompressed[..]);
+"""
