@@ -1,0 +1,124 @@
+id = "hologram-temporal-graph"
+title = "Temporal Knowledge Graph Contract"
+scope = "Entity and relationship CRUD with content-addressed identity and referential integrity"
+status = "draft"
+stability = "experimental"
+version = "0.1.0"
+created_at = "2025-01-01T00:00:00Z"
+updated_at = "2025-01-01T00:00:00Z"
+
+[schema_version]
+major = 1
+minor = 0
+
+[[invariants]]
+id = "inv-graph-001"
+description = "Entity ID is deterministic and content-addressed: hash(entity_type + sorted_properties) always produces the same ID"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[invariants]]
+id = "inv-graph-002"
+description = "Every mutation creates a new version; old versions remain accessible in CAS"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[invariants]]
+id = "inv-graph-003"
+description = "Relationships must reference existing entities (referential integrity)"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[invariants]]
+id = "inv-graph-004"
+description = "Snapshot parent chains are acyclic and terminate at version 0"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[invariants]]
+id = "inv-graph-005"
+description = "Commits are content-addressed and immutable once stored in CAS"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[invariants]]
+id = "inv-graph-006"
+description = "Creating an entity with identical type and properties returns the same ID (idempotent)"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[invariants]]
+id = "inv-graph-007"
+description = "Deleting an entity cascade-deletes all its relationships; all data remains in CAS"
+severity = "required"
+test_tags = ["conformance.graph"]
+
+[[required_semantics]]
+id = "req-graph-001"
+description = "Entity creation stores an initial snapshot (version 0) in CAS and a HEAD pointer in ContextDatabase"
+test_tags = ["conformance.graph"]
+
+[[required_semantics]]
+id = "req-graph-002"
+description = "Relationship creation verifies both source and target entities exist before storing"
+test_tags = ["conformance.graph"]
+
+[[required_semantics]]
+id = "req-graph-003"
+description = "Every mutation (create, update, delete) produces a Commit stored in CAS and appended to the commit log"
+test_tags = ["conformance.graph"]
+
+[[required_semantics]]
+id = "req-graph-004"
+description = "Entity update increments version, sets parent_hash to previous HEAD, and updates the HEAD pointer"
+test_tags = ["conformance.graph"]
+
+[[required_semantics]]
+id = "req-graph-005"
+description = "Delete removes the entity from ContextDatabase and all indexes but preserves CAS data"
+test_tags = ["conformance.graph"]
+
+[[forbidden_semantics]]
+id = "forbid-graph-001"
+description = "Must never overwrite an existing CAS entry"
+test_tags = ["safety.graph"]
+
+[[forbidden_semantics]]
+id = "forbid-graph-002"
+description = "Must never return a snapshot from a different entity's history"
+test_tags = ["safety.graph"]
+
+[[forbidden_semantics]]
+id = "forbid-graph-003"
+description = "Must never create a relationship referencing a non-existent entity"
+test_tags = ["safety.graph"]
+
+[[forbidden_semantics]]
+id = "forbid-graph-004"
+description = "Must never serve stale HEAD pointer after an update or delete"
+test_tags = ["safety.graph"]
+
+[[edge_cases]]
+id = "edge-graph-001"
+scenario = "Deleting an entity with active relationships"
+expected_behavior = "Must cascade-delete all incoming and outgoing relationships, recording each deletion in the commit"
+
+[[edge_cases]]
+id = "edge-graph-002"
+scenario = "Creating duplicate entity with same type and properties"
+expected_behavior = "Must return existing EntityId without creating a new commit (idempotent)"
+
+[[edge_cases]]
+id = "edge-graph-003"
+scenario = "Creating relationship between same source and target with same type"
+expected_behavior = "Must succeed with distinct RelationshipId (multi-edge support)"
+
+[[edge_cases]]
+id = "edge-graph-004"
+scenario = "Updating a deleted entity"
+expected_behavior = "Must return EntityNotFound error"
+
+[[edge_cases]]
+id = "edge-graph-005"
+scenario = "Creating relationship where source or target was just deleted"
+expected_behavior = "Must return EntityNotFound error with referential integrity preserved"

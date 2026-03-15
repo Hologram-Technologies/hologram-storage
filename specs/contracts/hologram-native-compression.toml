@@ -1,120 +1,59 @@
 id = "hologram-native-compression"
-title = "Hologram Native Compression Contract"
-scope = "Defines the contract for using compression capabilities natively provided by the hologram system for blob and key-value storage operations"
+title = "Native Compression Contract"
+scope = "Compression and decompression operations for blob storage"
 status = "draft"
 stability = "experimental"
 version = "0.1.0"
+created_at = "2025-01-01T00:00:00Z"
+updated_at = "2025-01-01T00:00:00Z"
+
+[schema_version]
+major = 1
+minor = 0
 
 [[invariants]]
-id = "inv-001"
-description = "Storage operations must use hologram's native compression when available"
+id = "inv-compress-001"
+description = "Compressed data must be decompressible to original bytes"
 severity = "required"
 test_tags = ["conformance.compression"]
 
 [[invariants]]
-id = "inv-002"
-description = "Compressed data must be transparently decompressed on retrieval"
+id = "inv-compress-002"
+description = "Compression algorithm must be deterministic for same input"
 severity = "required"
-test_tags = ["conformance.decompression"]
-
-[[invariants]]
-id = "inv-003"
-description = "Compression settings must be configurable per storage instance"
-severity = "advisory"
-test_tags = ["conformance.configuration"]
-
-[[invariants]]
-id = "inv-004"
-description = "Storage operations must maintain data integrity across compression cycles"
-severity = "required"
-test_tags = ["safety.integrity"]
+test_tags = ["conformance.compression"]
 
 [[required_semantics]]
-id = "req-001"
-description = "Must detect and utilize hologram's native compression capabilities"
-test_tags = ["conformance.detection"]
+id = "req-compress-001"
+description = "Compression must not corrupt data"
+test_tags = ["conformance.compression"]
 
 [[required_semantics]]
-id = "req-002"
-description = "Must provide fallback behavior when native compression is unavailable"
-test_tags = ["conformance.fallback"]
-
-[[required_semantics]]
-id = "req-003"
-description = "Must expose compression ratio metrics for monitoring"
-test_tags = ["conformance.metrics"]
-
-[[required_semantics]]
-id = "req-004"
-description = "Must handle compressed and uncompressed data seamlessly in mixed scenarios"
-test_tags = ["conformance.mixed_data"]
+id = "req-compress-002"
+description = "Decompression must handle all valid compressed formats"
+test_tags = ["conformance.compression"]
 
 [[forbidden_semantics]]
-id = "forbid-001"
-description = "Must not apply additional compression layers on top of hologram's native compression"
-test_tags = ["safety.double_compression"]
+id = "forbid-compress-001"
+description = "Must not silently drop data during compression"
+test_tags = ["safety.compression"]
 
 [[forbidden_semantics]]
-id = "forbid-002"
-description = "Must not expose raw compressed data to client applications"
-test_tags = ["safety.abstraction"]
-
-[[forbidden_semantics]]
-id = "forbid-003"
-description = "Must not cache decompressed data indefinitely without memory pressure considerations"
-test_tags = ["safety.memory"]
+id = "forbid-compress-002"
+description = "Must not allow partial decompression without error"
+test_tags = ["safety.compression"]
 
 [[edge_cases]]
-id = "edge-001"
-description = "Handling storage operations when hologram compression becomes unavailable mid-operation"
+id = "edge-compress-001"
+scenario = "Empty blob compression"
+expected_behavior = "Must handle zero-byte input and produce valid compressed output"
 
 [[edge_cases]]
-id = "edge-002"
-description = "Managing data migration between compressed and uncompressed storage formats"
+id = "edge-compress-002"
+scenario = "Large blob compression"
+expected_behavior = "Must compress blobs larger than memory efficiently without truncation"
 
 [[edge_cases]]
-id = "edge-003"
-description = "Handling corrupted compressed data with graceful degradation"
-
-[[edge_cases]]
-id = "edge-004"
-description = "Dealing with compression algorithms that change between hologram versions"
-
-[[examples]]
-title = "Basic blob storage with native compression"
-code = """
-let storage = HologramStorage::new(Config {
-    use_native_compression: true,
-    compression_level: CompressionLevel::Balanced,
-})?;
-
-let data = b"large blob data to be compressed";
-let key = storage.store_blob(data).await?;
-
-// Data is automatically compressed using hologram's native compression
-let retrieved = storage.get_blob(&key).await?;
-assert_eq!(data, &retrieved[..]);
-"""
-
-[[examples]]
-title = "Key-value storage with compression configuration"
-code = """
-let mut config = KvConfig::default();
-config.enable_hologram_compression(true);
-config.set_compression_threshold(1024); // Compress items > 1KB
-
-let kv_store = storage.key_value_store(config)?;
-kv_store.put("large_document", large_json_data).await?;
-
-// Retrieval is transparent regardless of compression
-let value = kv_store.get("large_document").await?;
-"""
-
-[[examples]]
-title = "Monitoring compression effectiveness"
-code = """
-let metrics = storage.compression_metrics().await?;
-println!("Compression ratio: {:.2}", metrics.average_compression_ratio);
-println!("Native compression available: {}", metrics.native_available);
-println!("Compressed bytes saved: {}", metrics.bytes_saved);
-"""
+id = "edge-compress-003"
+scenario = "Already compressed data"
+expected_behavior = "Must handle re-compression gracefully without corruption"

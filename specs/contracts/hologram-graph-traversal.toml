@@ -1,0 +1,97 @@
+id = "hologram-graph-traversal"
+title = "Graph Traversal Contract"
+scope = "Multi-hop graph traversal with depth bounds, direction filtering, and cycle safety"
+status = "draft"
+stability = "experimental"
+version = "0.1.0"
+created_at = "2025-01-01T00:00:00Z"
+updated_at = "2025-01-01T00:00:00Z"
+
+[schema_version]
+major = 1
+minor = 0
+
+[[invariants]]
+id = "inv-trav-001"
+description = "Traversal respects max_depth bound and never exceeds it"
+severity = "required"
+test_tags = ["conformance.traversal"]
+
+[[invariants]]
+id = "inv-trav-002"
+description = "Each entity is visited at most once per path (cycle detection)"
+severity = "required"
+test_tags = ["conformance.traversal"]
+
+[[invariants]]
+id = "inv-trav-003"
+description = "Direction filter is respected: Outgoing never returns incoming edges and vice versa"
+severity = "required"
+test_tags = ["conformance.traversal"]
+
+[[invariants]]
+id = "inv-trav-004"
+description = "Relationship type filter excludes non-matching relationships from results"
+severity = "required"
+test_tags = ["conformance.traversal"]
+
+[[invariants]]
+id = "inv-trav-005"
+description = "Entity type filter excludes non-matching entities from traversal expansion"
+severity = "required"
+test_tags = ["conformance.traversal"]
+
+[[required_semantics]]
+id = "req-trav-001"
+description = "neighbors returns all directly connected entities in the specified direction"
+test_tags = ["conformance.traversal"]
+
+[[required_semantics]]
+id = "req-trav-002"
+description = "traverse performs breadth-first expansion from the start entity"
+test_tags = ["conformance.traversal"]
+
+[[required_semantics]]
+id = "req-trav-003"
+description = "relationships_of returns all relationships for an entity with optional type filtering"
+test_tags = ["conformance.traversal"]
+
+[[required_semantics]]
+id = "req-trav-004"
+description = "entities_by_type returns all entity IDs matching the given type"
+test_tags = ["conformance.traversal"]
+
+[[forbidden_semantics]]
+id = "forbid-trav-001"
+description = "Must not infinite-loop on cyclic graphs"
+test_tags = ["safety.traversal"]
+
+[[forbidden_semantics]]
+id = "forbid-trav-002"
+description = "Must not return deleted entities or relationships in traversal results"
+test_tags = ["safety.traversal"]
+
+[[edge_cases]]
+id = "edge-trav-001"
+scenario = "Traversal from an entity with no relationships"
+expected_behavior = "Must return empty paths and only the start entity in visited list"
+
+[[edge_cases]]
+id = "edge-trav-002"
+scenario = "Traversal on a cyclic graph (A -> B -> C -> A)"
+expected_behavior = "Must terminate without infinite loop; each path contains no repeated entities"
+
+[[edge_cases]]
+id = "edge-trav-003"
+scenario = "Traversal with max_depth = 0"
+expected_behavior = "Must return only the start entity with no paths"
+
+[[edge_cases]]
+id = "edge-trav-004"
+scenario = "Traversal from a non-existent entity"
+expected_behavior = "Must return EntityNotFound error"
+
+[[edge_cases]]
+id = "edge-trav-005"
+scenario = "Traversal with both relationship_filter and entity_type_filter active"
+expected_behavior = "Must apply both filters; only matching relationships leading to matching entity types are followed"

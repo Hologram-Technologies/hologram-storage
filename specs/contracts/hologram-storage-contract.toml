@@ -1,135 +1,74 @@
 id = "hologram-storage-contract"
-title = "Hologram Storage Library Contract"
-scope = "Contract for hologram-storage library covering content addressing, compression, blob storage, and key-value operations"
+title = "Core Storage Contract"
+scope = "Blob and key-value store fundamental operations"
 status = "draft"
 stability = "experimental"
 version = "0.1.0"
+created_at = "2025-01-01T00:00:00Z"
+updated_at = "2025-01-01T00:00:00Z"
+
+[schema_version]
+major = 1
+minor = 0
 
 [[invariants]]
-id = "inv-001"
-description = "Content addresses must be deterministic - same content always produces same address"
+id = "inv-store-001"
+description = "Stored data must be retrievable exactly as stored"
 severity = "required"
-test_tags = ["conformance.addressing"]
+test_tags = ["conformance.storage"]
 
 [[invariants]]
-id = "inv-002"
-description = "Compressed data must be decompressible to original content without loss"
+id = "inv-store-002"
+description = "Delete operation must remove all traces of key"
 severity = "required"
-test_tags = ["conformance.compression"]
-
-[[invariants]]
-id = "inv-003"
-description = "Storage operations must be atomic - partial writes are not visible"
-severity = "required"
-test_tags = ["conformance.atomicity"]
-
-[[invariants]]
-id = "inv-004"
-description = "Key-value operations must maintain consistency across concurrent access"
-severity = "required"
-test_tags = ["conformance.consistency"]
-
-[[invariants]]
-id = "inv-005"
-description = "Content addressing must be collision-resistant"
-severity = "required"
-test_tags = ["safety.addressing"]
+test_tags = ["conformance.storage"]
 
 [[required_semantics]]
-id = "req-001"
-description = "Library must provide content-addressed blob storage with deterministic addressing"
-test_tags = ["conformance.blob-storage"]
+id = "req-store-001"
+description = "Store operation completes atomically"
+test_tags = ["conformance.storage"]
 
 [[required_semantics]]
-id = "req-002"
-description = "Library must provide hologram compression and decompression functionality"
-test_tags = ["conformance.compression"]
+id = "req-store-002"
+description = "Get returns exact bytes or error, never partial data"
+test_tags = ["conformance.storage"]
 
 [[required_semantics]]
-id = "req-003"
-description = "Library must provide key-value storage operations (get, set, delete)"
-test_tags = ["conformance.kv-operations"]
-
-[[required_semantics]]
-id = "req-004"
-description = "Library must handle storage errors gracefully with appropriate error types"
-test_tags = ["conformance.error-handling"]
-
-[[required_semantics]]
-id = "req-005"
-description = "Library must validate content integrity using content addresses"
-test_tags = ["conformance.integrity"]
+id = "req-store-003"
+description = "Delete removes key from visible storage"
+test_tags = ["conformance.storage"]
 
 [[forbidden_semantics]]
-id = "forbid-001"
-description = "Library must not allow modification of stored blobs after insertion"
-test_tags = ["safety.immutability"]
+id = "forbid-store-001"
+description = "Must never silently truncate stored data"
+test_tags = ["safety.storage"]
 
 [[forbidden_semantics]]
-id = "forbid-002"
-description = "Library must not expose raw storage internals through public API"
-test_tags = ["safety.encapsulation"]
+id = "forbid-store-002"
+description = "Must not allow unsafe memory access to stored blobs"
+test_tags = ["safety.storage"]
 
 [[forbidden_semantics]]
-id = "forbid-003"
-description = "Library must not perform blocking I/O operations on async contexts without proper yielding"
-test_tags = ["safety.async"]
-
-[[forbidden_semantics]]
-id = "forbid-004"
-description = "Library must not return different content addresses for identical data"
-test_tags = ["safety.addressing"]
+id = "forbid-store-003"
+description = "Must not serve stale data after deletion"
+test_tags = ["safety.storage"]
 
 [[edge_cases]]
-id = "edge-001"
-description = "Empty blob storage and retrieval"
+id = "edge-store-001"
+scenario = "Concurrent reads during write"
+expected_behavior = "Must either serve old value or block until write completes; never partial data"
 
 [[edge_cases]]
-id = "edge-002"
-description = "Maximum size blob handling near system limits"
+id = "edge-store-002"
+scenario = "Delete-then-store same key"
+expected_behavior = "Must atomically transition from deleted to new value without transient empty state"
 
 [[edge_cases]]
-id = "edge-003"
-description = "Concurrent access to same key-value pairs"
+id = "edge-store-003"
+scenario = "Storage exhaustion"
+expected_behavior = "Must return error without corrupting existing data or accepting partial writes"
 
 [[edge_cases]]
-id = "edge-004"
-description = "Compression of already compressed or random data"
-
-[[edge_cases]]
-id = "edge-005"
-description = "Storage operations during low disk space conditions"
-
-[[examples]]
-title = "Basic blob storage"
-code = """
-use hologram_storage::{Storage, ContentAddress};
-
-let storage = Storage::new();
-let data = b"Hello, hologram!";
-let address: ContentAddress = storage.store_blob(data).await?;
-let retrieved = storage.get_blob(&address).await?;
-assert_eq!(data, &retrieved[..]);
-"""
-
-[[examples]]
-title = "Key-value operations"
-code = """
-use hologram_storage::Storage;
-
-let storage = Storage::new();
-storage.set("user:123", b"user_data").await?;
-let value = storage.get("user:123").await?;
-storage.delete("user:123").await?;
-"""
-
-[[examples]]
-title = "Compression workflow"
-code = """
-use hologram_storage::{Storage, compress_hologram, decompress_hologram};
-
-let original_data = b"Large repetitive data...";
-let compressed = compress_hologram(original_data)?;
-let decompressed = decompress_hologram(&compressed)?;
-assert_eq!(original_data, &decompressed[..]);
-"""
+id = "edge-store-004"
+scenario = "Binary data with null bytes"
+expected_behavior = "Must preserve null bytes and handle arbitrary binary content without truncation"

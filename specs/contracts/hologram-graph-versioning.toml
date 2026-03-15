@@ -1,0 +1,103 @@
+id = "hologram-graph-versioning"
+title = "Temporal Graph Versioning Contract"
+scope = "Append-only version chains, temporal queries, and commit log integrity"
+status = "draft"
+stability = "experimental"
+version = "0.1.0"
+created_at = "2025-01-01T00:00:00Z"
+updated_at = "2025-01-01T00:00:00Z"
+
+[schema_version]
+major = 1
+minor = 0
+
+[[invariants]]
+id = "inv-ver-001"
+description = "Version numbers monotonically increase per entity, starting at 0"
+severity = "required"
+test_tags = ["conformance.versioning"]
+
+[[invariants]]
+id = "inv-ver-002"
+description = "entity_at_version returns the exact snapshot at that version number"
+severity = "required"
+test_tags = ["conformance.versioning"]
+
+[[invariants]]
+id = "inv-ver-003"
+description = "entity_history returns all versions in chronological order (oldest first)"
+severity = "required"
+test_tags = ["conformance.versioning"]
+
+[[invariants]]
+id = "inv-ver-004"
+description = "Commit log is append-only and totally ordered"
+severity = "required"
+test_tags = ["conformance.versioning"]
+
+[[invariants]]
+id = "inv-ver-005"
+description = "Each commit's parent_commit points to the previous commit or None for the first commit"
+severity = "required"
+test_tags = ["conformance.versioning"]
+
+[[invariants]]
+id = "inv-ver-006"
+description = "Snapshot parent_hash chain forms a singly-linked list from HEAD back to version 0"
+severity = "required"
+test_tags = ["conformance.versioning"]
+
+[[required_semantics]]
+id = "req-ver-001"
+description = "entity_at_timestamp returns the most recent snapshot whose created_at <= target timestamp"
+test_tags = ["conformance.versioning"]
+
+[[required_semantics]]
+id = "req-ver-002"
+description = "History traversal walks the parent_hash chain in CAS from HEAD to version 0"
+test_tags = ["conformance.versioning"]
+
+[[required_semantics]]
+id = "req-ver-003"
+description = "Commits are content-addressed: same operations and metadata produce the same commit hash"
+test_tags = ["conformance.versioning"]
+
+[[forbidden_semantics]]
+id = "forbid-ver-001"
+description = "Must never modify or delete an existing commit in the commit log"
+test_tags = ["safety.versioning"]
+
+[[forbidden_semantics]]
+id = "forbid-ver-002"
+description = "Must never skip version numbers within an entity's version chain"
+test_tags = ["safety.versioning"]
+
+[[forbidden_semantics]]
+id = "forbid-ver-003"
+description = "Must never reorder entries in the commit log"
+test_tags = ["safety.versioning"]
+
+[[edge_cases]]
+id = "edge-ver-001"
+scenario = "Querying history for an entity with only one version"
+expected_behavior = "Must return a single-element list containing version 0"
+
+[[edge_cases]]
+id = "edge-ver-002"
+scenario = "Querying entity_at_version with a version that does not exist"
+expected_behavior = "Must return VersionNotFound error"
+
+[[edge_cases]]
+id = "edge-ver-003"
+scenario = "Querying entity_at_timestamp before the entity was created"
+expected_behavior = "Must return None"
+
+[[edge_cases]]
+id = "edge-ver-004"
+scenario = "Multiple rapid updates to the same entity"
+expected_behavior = "Each update must produce a distinct version with correct parent chain"
+
+[[edge_cases]]
+id = "edge-ver-005"
+scenario = "Querying history for a deleted entity"
+expected_behavior = "Must return the full history up to deletion since CAS data is preserved"
