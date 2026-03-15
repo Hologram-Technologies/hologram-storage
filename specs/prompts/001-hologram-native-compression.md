@@ -1,19 +1,22 @@
 ---
 prompt_version: 1
-generated_at: 2026-03-15T00:22:36.719974+00:00
+generated_at: 2026-03-15T07:58:31.291719+00:00
 node_id: prompt:hologram-native-compression
 depends_on:
 - contract:hologram-native-compression
+- conformance:generate-conformance-tests-for-the-hologram-native-compression-contract
 - gate:gates
 - scoring:model
 artifact_paths:
 - specs/contracts/hologram-native-compression.toml
+- tests/conformance/generate-conformance-tests-for-the-hologram-native-compression-contract.rs
 - specs/gates.toml
 - specs/scoring/model.toml
 artifact_hashes:
   specs/contracts/hologram-native-compression.toml: 97ab1d13251d47448fe7e2e18ab1a277599b1483d7343845c1027f19b3153078
   specs/gates.toml: f0f18650967a2c0e0f14e940f16b0262689a10aeac8dcf1ac573e7c5da751240
   specs/scoring/model.toml: 5a21a06bedd069ea9c97c6d795ca36d3966ed141a54599a7de5fc39be2e8adfc
+  tests/conformance/generate-conformance-tests-for-the-hologram-native-compression-contract.rs: 34f3925851c2662c7ddcc129fa9c00d7f261e437896580216b27c31b34acba4f
 ---
 
 # IMPLEMENTATION PROMPT — Native Compression Contract
@@ -32,6 +35,7 @@ The implementation must satisfy the contract-defined behavior.
 ## Existing Artifacts
 
 - **Contract:** `specs/contracts/hologram-native-compression.toml`
+- **Conformance test:** `tests/conformance/generate-conformance-tests-for-the-hologram-native-compression-contract.rs`
 - **Gates:** `specs/gates.toml`
 - **Scoring:** `specs/scoring/model.toml`
 
@@ -70,6 +74,10 @@ The implementation must satisfy the contract-defined behavior.
 
 ## Verification Requirements
 
+The following conformance tests must pass:
+
+- `tests/conformance/generate-conformance-tests-for-the-hologram-native-compression-contract.rs`
+
 The following gates must pass:
 
 - **fmt**: `cargo fmt -- --check`
@@ -91,6 +99,7 @@ The following gates must pass:
 This prompt was derived from the following artifacts:
 
 - `specs/contracts/hologram-native-compression.toml`
+- `tests/conformance/generate-conformance-tests-for-the-hologram-native-compression-contract.rs`
 - `specs/gates.toml`
 - `specs/scoring/model.toml`
 

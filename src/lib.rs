@@ -8,6 +8,7 @@ pub mod error;
 pub mod generic;
 pub mod graph;
 pub mod kv;
+pub mod ontology;
 pub mod relationship;
 pub mod serialization;
 pub mod temporal;
@@ -27,3 +28,11 @@ pub use relationship::{Relationship, RelationshipId, RelationshipSnapshot, Relat
 pub use serialization::{RkyvStrategy, SerializationStrategy};
 pub use temporal::{Clock, CommitData, CommitOperation, SystemClock, TestClock, Timestamp};
 pub use traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
+
+// Ontology semantic layer
+pub use ontology::{
+    CardinalityConstraint, ClassDefinition, ClassId, ClassRestriction, DataPropertyDefinition,
+    DataType, InferenceEngine, ObjectPropertyDefinition, OntologicalGraphDb, OntologyValidator,
+    PropertyCharacteristic, PropertyId, Restriction, Violation, ViolationKind,
+};
+pub use ontology::{Ontology, OntologyId};

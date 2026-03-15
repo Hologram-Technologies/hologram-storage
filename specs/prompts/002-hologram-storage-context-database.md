@@ -1,19 +1,22 @@
 ---
 prompt_version: 1
-generated_at: 2026-03-15T00:22:36.721115+00:00
+generated_at: 2026-03-15T07:58:31.293273+00:00
 node_id: prompt:hologram-storage-context-database
 depends_on:
 - contract:hologram-storage-context-database
+- conformance:generate-conformance-tests-for-the-hologram-storage-context-database-contract
 - gate:gates
 - scoring:model
 artifact_paths:
 - specs/contracts/hologram-storage-context-database.toml
+- tests/conformance/generate-conformance-tests-for-the-hologram-storage-context-database-contract.rs
 - specs/gates.toml
 - specs/scoring/model.toml
 artifact_hashes:
   specs/contracts/hologram-storage-context-database.toml: 0b6d25462f341a74da7c0ed6c48478b0494be89a62a472700e8dfdc20641941b
   specs/gates.toml: f0f18650967a2c0e0f14e940f16b0262689a10aeac8dcf1ac573e7c5da751240
   specs/scoring/model.toml: 5a21a06bedd069ea9c97c6d795ca36d3966ed141a54599a7de5fc39be2e8adfc
+  tests/conformance/generate-conformance-tests-for-the-hologram-storage-context-database-contract.rs: 4e7974e98aa7bfc62f81bf5067a9aa98f0ed8abef8882f853a9f88e7ea266fa0
 ---
 
 # IMPLEMENTATION PROMPT — Context Database Storage Contract
@@ -32,6 +35,7 @@ The implementation must satisfy the contract-defined behavior.
 ## Existing Artifacts
 
 - **Contract:** `specs/contracts/hologram-storage-context-database.toml`
+- **Conformance test:** `tests/conformance/generate-conformance-tests-for-the-hologram-storage-context-database-contract.rs`
 - **Gates:** `specs/gates.toml`
 - **Scoring:** `specs/scoring/model.toml`
 
@@ -70,6 +74,10 @@ The implementation must satisfy the contract-defined behavior.
 
 ## Verification Requirements
 
+The following conformance tests must pass:
+
+- `tests/conformance/generate-conformance-tests-for-the-hologram-storage-context-database-contract.rs`
+
 The following gates must pass:
 
 - **fmt**: `cargo fmt -- --check`
@@ -91,6 +99,7 @@ The following gates must pass:
 This prompt was derived from the following artifacts:
 
 - `specs/contracts/hologram-storage-context-database.toml`
+- `tests/conformance/generate-conformance-tests-for-the-hologram-storage-context-database-contract.rs`
 - `specs/gates.toml`
 - `specs/scoring/model.toml`
 

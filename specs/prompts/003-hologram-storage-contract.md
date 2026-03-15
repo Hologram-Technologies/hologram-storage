@@ -1,15 +1,17 @@
 ---
 prompt_version: 1
-generated_at: 2026-03-15T00:22:36.722253+00:00
+generated_at: 2026-03-15T07:58:31.294955+00:00
 node_id: prompt:hologram-storage-contract
 depends_on:
 - contract:hologram-storage-contract
 - conformance:generate-conformance-tests-for-the-content-addressing-system-contract
+- conformance:generate-conformance-tests-for-the-hologram-storage-contract-contract
 - gate:gates
 - scoring:model
 artifact_paths:
 - specs/contracts/hologram-storage-contract.toml
 - tests/conformance/generate-conformance-tests-for-the-content-addressing-system-contract.rs
+- tests/conformance/generate-conformance-tests-for-the-hologram-storage-contract-contract.rs
 - specs/gates.toml
 - specs/scoring/model.toml
 artifact_hashes:
@@ -17,6 +19,7 @@ artifact_hashes:
   specs/gates.toml: f0f18650967a2c0e0f14e940f16b0262689a10aeac8dcf1ac573e7c5da751240
   specs/scoring/model.toml: 5a21a06bedd069ea9c97c6d795ca36d3966ed141a54599a7de5fc39be2e8adfc
   tests/conformance/generate-conformance-tests-for-the-content-addressing-system-contract.rs: 936571bfaaf9c3f946b76caa4ddc489c80b6f13e6ffba53d611a17efaf56f1c1
+  tests/conformance/generate-conformance-tests-for-the-hologram-storage-contract-contract.rs: 1361ccea08800b6146b9ae2df9a1e0cf376105a94355edee091a8d4334d11cac
 ---
 
 # IMPLEMENTATION PROMPT — Core Storage Contract
@@ -36,6 +39,7 @@ The implementation must satisfy the contract-defined behavior.
 
 - **Contract:** `specs/contracts/hologram-storage-contract.toml`
 - **Conformance test:** `tests/conformance/generate-conformance-tests-for-the-content-addressing-system-contract.rs`
+- **Conformance test:** `tests/conformance/generate-conformance-tests-for-the-hologram-storage-contract-contract.rs`
 - **Gates:** `specs/gates.toml`
 - **Scoring:** `specs/scoring/model.toml`
 
@@ -80,6 +84,7 @@ The implementation must satisfy the contract-defined behavior.
 The following conformance tests must pass:
 
 - `tests/conformance/generate-conformance-tests-for-the-content-addressing-system-contract.rs`
+- `tests/conformance/generate-conformance-tests-for-the-hologram-storage-contract-contract.rs`
 
 The following gates must pass:
 
@@ -105,6 +110,7 @@ This prompt was derived from the following artifacts:
 
 - `specs/contracts/hologram-storage-contract.toml`
 - `tests/conformance/generate-conformance-tests-for-the-content-addressing-system-contract.rs`
+- `tests/conformance/generate-conformance-tests-for-the-hologram-storage-contract-contract.rs`
 - `specs/gates.toml`
 - `specs/scoring/model.toml`
 
