@@ -1,8 +1,8 @@
-use crate::entity::{EntityId, EntityType};
-use crate::relationship::{RelationshipId, RelationshipType};
+use super::entity::{EntityId, EntityType};
+use super::relationship::{RelationshipId, RelationshipType};
 
 /// Direction filter for graph traversal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Direction {
     Outgoing,
     Incoming,
@@ -47,7 +47,7 @@ mod tests {
 
     #[test]
     fn traversal_query_construction() {
-        use crate::entity::compute_entity_id;
+        use crate::graph::entity::compute_entity_id;
         use std::collections::HashMap;
 
         let entity_type = EntityType::new("Node");

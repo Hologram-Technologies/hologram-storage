@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::entity::EntityType;
+use crate::graph::entity::EntityType;
 
 /// Unique identifier for an ontological class.
 ///

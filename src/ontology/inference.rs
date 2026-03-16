@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::entity::EntityId;
 use crate::error::StorageError;
-use crate::relationship::RelationshipType;
-use crate::traversal::Direction;
+use crate::graph::entity::EntityId;
+use crate::graph::relationship::RelationshipType;
+use crate::graph::traversal::Direction;
 
 use super::Ontology;
 use super::class::ClassId;
@@ -262,7 +262,7 @@ impl InferenceEngine {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::entity::PropertyValue;
+    use crate::graph::entity::PropertyValue;
     use crate::ontology::DataPropertyDefinition;
     use crate::ontology::class::ClassDefinition;
     use crate::ontology::property::ObjectPropertyDefinition;

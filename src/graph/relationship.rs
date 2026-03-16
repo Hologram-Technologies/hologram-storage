@@ -3,9 +3,9 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::content::ContentHash;
-use crate::entity::{EntityId, PropertyValue};
-use crate::temporal::Timestamp;
+use super::entity::{EntityId, PropertyValue};
+use super::temporal::Timestamp;
+use crate::storage::content::ContentHash;
 
 /// Content-addressed relationship identifier.
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -91,7 +91,7 @@ pub fn compute_relationship_id(
     context_string: &str,
     nonce: u64,
 ) -> RelationshipId {
-    use crate::content::ContentAddressingSystem;
+    use crate::storage::content::ContentAddressingSystem;
 
     let payload = RelationshipIdentityPayload {
         relationship_type: relationship_type.as_str(),
@@ -109,7 +109,7 @@ pub fn compute_relationship_id(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::entity::{EntityType, compute_entity_id};
+    use crate::graph::entity::{EntityType, compute_entity_id};
 
     fn make_entity_id(name: &str) -> EntityId {
         let props: HashMap<String, PropertyValue> =

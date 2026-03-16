@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 
-use crate::content::{ContentAddressingSystem, ContentHash};
-use crate::entity::{EntityId, EntitySnapshot, EntityType, PropertyValue};
 use crate::error::StorageError;
-use crate::graph::TemporalGraphDb;
-use crate::relationship::{RelationshipId, RelationshipType};
-use crate::temporal::{Clock, CommitData, Timestamp};
-use crate::traversal::{Direction, TraversalQuery, TraversalResult};
+use crate::graph::db::TemporalGraphDb;
+use crate::graph::entity::{EntityId, EntitySnapshot, EntityType, PropertyValue};
+use crate::graph::relationship::{RelationshipId, RelationshipType};
+use crate::graph::temporal::{Clock, CommitData, Timestamp};
+use crate::graph::traversal::{Direction, TraversalQuery, TraversalResult};
+use crate::storage::content::{ContentAddressingSystem, ContentHash};
 
 use super::class::ClassId;
 use super::{Ontology, OntologyId};
@@ -126,7 +126,7 @@ impl OntologicalGraphDb {
 
         // Store snapshot in the class-specific CAS partition
         let entity_type: EntityType = class.into();
-        let snapshot_bytes = serde_json::to_vec(&crate::entity::EntitySnapshot {
+        let snapshot_bytes = serde_json::to_vec(&crate::graph::entity::EntitySnapshot {
             entity_type: entity_type.clone(),
             properties: properties.clone(),
             version: 0,
@@ -211,7 +211,7 @@ impl OntologicalGraphDb {
     pub fn get_entity(
         &self,
         id: &EntityId,
-    ) -> Result<Option<&crate::entity::Entity>, StorageError> {
+    ) -> Result<Option<&crate::graph::entity::Entity>, StorageError> {
         self.graph.get_entity(id)
     }
 
@@ -287,7 +287,7 @@ impl OntologicalGraphDb {
     pub fn get_relationship(
         &self,
         id: &RelationshipId,
-    ) -> Result<Option<&crate::relationship::Relationship>, StorageError> {
+    ) -> Result<Option<&crate::graph::relationship::Relationship>, StorageError> {
         self.graph.get_relationship(id)
     }
 

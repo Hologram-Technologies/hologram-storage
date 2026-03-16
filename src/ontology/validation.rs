@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
-use crate::entity::{EntityId, PropertyValue};
 use crate::error::StorageError;
-use crate::relationship::RelationshipId;
-use crate::traversal::Direction;
+use crate::graph::entity::{EntityId, PropertyValue};
+use crate::graph::relationship::RelationshipId;
+use crate::graph::traversal::Direction;
 
 use super::class::ClassId;
 use super::db::OntologicalGraphDb;
@@ -392,11 +392,11 @@ impl<'a> OntologyValidator<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::graph::relationship::RelationshipType;
     use crate::ontology::class::ClassDefinition;
     use crate::ontology::property::{DataPropertyDefinition, ObjectPropertyDefinition};
     use crate::ontology::restriction::ClassRestriction;
     use crate::ontology::{CardinalityConstraint, DataType, Ontology, PropertyCharacteristic};
-    use crate::relationship::RelationshipType;
 
     fn test_ontology() -> Ontology {
         let animal = ClassId::new("Animal");
