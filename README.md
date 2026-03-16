@@ -17,7 +17,7 @@ A content-addressed, temporal knowledge graph database with an OWL-inspired onto
                   (entities, relationships, commits)
                     /           |            \
     ContentAddressingSystem  ContextDatabase  KvStorage
-         (SHA-256 CAS)      (HEAD pointers)  (indexes)
+         (blake3 CAS)       (HEAD pointers)  (indexes)
               |
         NativeCompression
           (flate2 deflate)
@@ -31,6 +31,9 @@ Every mutation creates an immutable, content-addressed snapshot. Old data is nev
 # Cargo.toml
 [dependencies]
 hologram-storage = { path = "../hologram-storage" }
+
+# Enable the async feature for AsyncBackend + SyncBackendAdapter (tokio required)
+hologram-storage = { path = "../hologram-storage", features = ["async"] }
 ```
 
 ### Basic Graph Operations
@@ -307,9 +310,11 @@ let registry = ResolverRegistry::new()
 |--------|------|-------------|
 | `backend` | `Backend` trait | Low-level byte-oriented `get`/`put`/`delete`/`exists` |
 | `backend` | `InMemoryBackend` | HashMap-backed implementation |
+| `backend` | `AsyncBackend` trait | Async variant of `Backend` with `&self` for `Arc`-shared access (`async` feature) |
+| `backend` | `SyncBackendAdapter<B>` | Wraps any `Backend` in `tokio::sync::Mutex` to implement `AsyncBackend` (`async` feature) |
 | `blob` | `BlobStorage` | Binary blob storage with auto-incrementing `BlobId` |
-| `content` | `ContentAddressingSystem` | SHA-256 content-addressed immutable storage |
-| `content` | `ContentHash` | 32-byte SHA-256 hash wrapper |
+| `content` | `ContentAddressingSystem` | blake3 content-addressed immutable storage |
+| `content` | `ContentHash` | 32-byte blake3 hash wrapper |
 | `compression` | `NativeCompression` | Deterministic deflate compression via flate2 |
 | `kv` | `KvStorage<K, V>` | Generic typed key-value store |
 | `generic` | `TypeGenericStorage<K, V>` | Trait for type-generic storage with iterators |
@@ -390,7 +395,7 @@ let registry = ResolverRegistry::new()
 
 ### Content-Addressable Everything
 
-All data is stored via SHA-256 content hashing. Entities, relationship snapshots, commits, and ontology schemas are all content-addressed. This provides:
+All data is stored via blake3 content hashing (UOR Amendment 43). Entities, relationship snapshots, commits, and ontology schemas are all content-addressed. This provides:
 
 - **Integrity**: any data can be verified against its hash
 - **Deduplication**: identical content stored once
@@ -433,12 +438,14 @@ Each mutation also produces a `CommitData` record stored in the CAS, forming a c
 
 | Crate | Version | Purpose |
 |-------|---------|---------|
-| `sha2` | 0.10 | SHA-256 content hashing |
+| `blake3` | 1 | blake3 content hashing (UOR Amendment 43) |
 | `serde` | 1 | Serialization framework (with derive) |
 | `serde_json` | 1 | JSON serialization for snapshots and commits |
 | `thiserror` | 2 | Error type derivation |
 | `flate2` | 1 | Deterministic deflate compression |
 | `rkyv` | 0.8 | Zero-copy serialization strategy |
+| `async-trait` | 0.1 | `AsyncBackend` trait (`async` feature) |
+| `tokio` | 1 | Async runtime + sync primitives (`async` feature) |
 
 ## Quality Gates
 
