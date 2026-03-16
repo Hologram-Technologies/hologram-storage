@@ -31,19 +31,19 @@ Implements the Prism algebraic resolution layer (derived from the Prism JSON-LD 
 - [x] `cargo clippy -- -D warnings`
 - [x] `cargo test` — 200 tests, 0 failures
 
-## Planned: `hologram-network` Integration
+## `hologram-network` Integration
 
 See [specs/plan/prism-resolution-layer.md](plan/prism-resolution-layer.md) for full distributed architecture.
 
-Key additions to `hologram-network` (separate sprint):
+Key additions to `hologram-network` (Sprint 025 — complete):
 
-- [ ] Add `hologram-storage` dep with `async` feature to `hologram-network/Cargo.toml`
-- [ ] `src/query/mod.rs` — query module scaffold
-- [ ] `src/query/coordinator.rs` — `CoordinatedSession` (async `PipelineSession` analog)
-- [ ] `src/query/resolver/entity.rs` — `RemoteEntityResolver` (OfClass, HasProperty)
-- [ ] `src/query/resolver/relationship.rs` — `RelationshipIndexResolver` (RelatedTo → RIS)
-- [ ] `src/storage/ris.rs` — Relationship Index Service (KvStorage + ContextDatabase)
-- [ ] `src/query/replication.rs` — commit log CDC (CreateRelationship/DeleteRelationship)
+- [x] Add `hologram-storage` dep with `async` feature to `hologram-network/Cargo.toml`
+- [x] `src/query/mod.rs` — query module scaffold
+- [x] `src/query/coordinator.rs` — `CoordinatedSession` (async `PipelineSession` analog)
+- [x] `src/query/resolver/entity.rs` — `RemoteEntityResolver` (OfClass, HasProperty)
+- [x] `src/query/resolver/relationship.rs` — `RelationshipIndexResolver` (RelatedTo → RIS)
+- [x] `src/storage/ris.rs` — Relationship Index Service (in-memory, thread-safe)
+- [x] `src/query/replication.rs` — commit log CDC (CreateRelationship/DeleteRelationship)
 
 ## Previous Sprint
 
