@@ -3,9 +3,9 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::storage::content::ContentHash;
 use super::entity::{EntityId, PropertyValue};
 use super::temporal::Timestamp;
+use crate::storage::content::ContentHash;
 
 /// Content-addressed relationship identifier.
 #[derive(Clone, PartialEq, Eq, Hash)]

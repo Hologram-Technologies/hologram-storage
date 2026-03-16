@@ -1,17 +1,17 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use crate::storage::content::{ContentAddressingSystem, ContentHash};
-use crate::storage::context::{Context, ContextDatabase};
 use super::entity::{
     Entity, EntityId, EntitySnapshot, EntityType, PropertyValue, compute_entity_id,
 };
-use crate::error::StorageError;
-use crate::storage::kv::KvStorage;
 use super::relationship::{
     Relationship, RelationshipId, RelationshipSnapshot, RelationshipType, compute_relationship_id,
 };
 use super::temporal::{Clock, CommitData, CommitOperation, SystemClock, Timestamp};
 use super::traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
+use crate::error::StorageError;
+use crate::storage::content::{ContentAddressingSystem, ContentHash};
+use crate::storage::context::{Context, ContextDatabase};
+use crate::storage::kv::KvStorage;
 
 /// Temporal knowledge graph database.
 ///

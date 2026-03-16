@@ -103,8 +103,8 @@ impl PipelineCertificate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ontology::fiber::{BindingValue, FiberId};
     use crate::ontology::class::ClassId;
+    use crate::ontology::fiber::{BindingValue, FiberId};
 
     fn sample_bindings() -> BindingSet {
         let mut bs = BindingSet::new();
@@ -128,8 +128,7 @@ mod tests {
 
     #[test]
     fn issue_certificate_fails_for_partial_saturation() {
-        let result =
-            PipelineCertificate::issue(vec![0u8; 32], None, sample_bindings(), 0.5, 0);
+        let result = PipelineCertificate::issue(vec![0u8; 32], None, sample_bindings(), 0.5, 0);
         assert!(result.is_err());
     }
 

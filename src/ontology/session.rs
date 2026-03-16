@@ -86,7 +86,7 @@ impl Default for SessionComposer {
 }
 
 /// The result of composing multiple pipeline sub-sessions.
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct ComposedResult {
     /// Entities present in all sub-sessions (intersection — SR_8 consistent).
     pub entities: Vec<EntityId>,
@@ -104,11 +104,11 @@ mod tests {
     use crate::graph::entity::{EntityType, compute_entity_id};
     use crate::ontology::class::ClassId;
     use crate::ontology::fiber::{BindingValue, FiberId};
-    use crate::ontology::pipeline::{PipelineStage, PipelineResult};
+    use crate::ontology::pipeline::{PipelineResult, PipelineStage};
 
     fn make_entity(name: &str) -> EntityId {
-        use std::collections::HashMap;
         use crate::graph::entity::PropertyValue;
+        use std::collections::HashMap;
         compute_entity_id(
             &EntityType::new("Node"),
             &[("name".to_string(), PropertyValue::String(name.into()))]
@@ -120,10 +120,7 @@ mod tests {
     fn make_result(entities: Vec<EntityId>, fiber: &str, saturation: f32) -> PipelineResult {
         let mut bindings = BindingSet::new();
         bindings
-            .bind(
-                FiberId::new(fiber),
-                BindingValue::Class(ClassId::new("X")),
-            )
+            .bind(FiberId::new(fiber), BindingValue::Class(ClassId::new("X")))
             .unwrap();
         PipelineResult {
             entities,

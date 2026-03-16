@@ -2,7 +2,7 @@ use super::entity::{EntityId, EntityType};
 use super::relationship::{RelationshipId, RelationshipType};
 
 /// Direction filter for graph traversal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Direction {
     Outgoing,
     Incoming,

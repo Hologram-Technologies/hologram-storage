@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::graph::entity::EntityId;
 use crate::error::StorageError;
+use crate::graph::entity::EntityId;
 use crate::graph::relationship::RelationshipType;
 use crate::graph::traversal::Direction;
 

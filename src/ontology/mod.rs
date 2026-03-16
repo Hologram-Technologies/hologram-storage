@@ -15,7 +15,9 @@ pub use class::{ClassDefinition, ClassId};
 pub use db::OntologicalGraphDb;
 pub use fiber::{BindingSet, BindingValue, FiberBudget, FiberId};
 pub use inference::InferenceEngine;
-pub use pipeline::{ConstrainedQuery, PipelineResult, PipelineSession, PipelineStage, QueryConstraint};
+pub use pipeline::{
+    ConstrainedQuery, PipelineResult, PipelineSession, PipelineStage, QueryConstraint,
+};
 pub use property::{
     CardinalityConstraint, DataPropertyDefinition, DataType, ObjectPropertyDefinition,
     PropertyCharacteristic, PropertyId,
@@ -29,8 +31,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
-use crate::storage::content::{ContentAddressingSystem, ContentHash};
 use crate::error::StorageError;
+use crate::storage::content::{ContentAddressingSystem, ContentHash};
 
 /// Content-addressed identifier for a stored ontology snapshot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

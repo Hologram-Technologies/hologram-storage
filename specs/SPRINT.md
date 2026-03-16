@@ -11,35 +11,37 @@ Implements the Prism algebraic resolution layer (derived from the Prism JSON-LD 
 
 | Phase | Description | Status |
 |-------|-------------|--------|
-| Setup | Branch, SPRINT.md, plan doc | Done |
-| 1 | `src/ontology/fiber.rs` — FiberId, BindingValue, BindingSet, FiberBudget | Done |
-| 2 | `src/ontology/pipeline.rs` — QueryConstraint, ConstrainedQuery, PipelineSession, PipelineStage, PipelineResult | Done |
-| 3 | `src/ontology/certificate.rs` — PipelineCertificate, AttestationId | Done |
-| 4 | `src/ontology/registry.rs` — Resolver trait, ResolverRegistry | Done |
-| 5 | `src/ontology/session.rs` — SessionComposer, ComposedResult | Done |
-| 6 | Wire into `src/ontology/mod.rs` + `src/lib.rs` | Done |
-| 7 | `src/graph/entity.rs` + `src/storage/content.rs` — add Serialize/Deserialize | Done |
-| 8 | Update README.md with Prism layer docs | Done |
-| 9 | Module restructure (codec/, graph/, storage/ subdirs) | Done |
-| 10 | blake3 migration (`sha2` → `blake3`) | Pending |
-| 11 | 7 serde adds on Prism/query types for wire transport | Pending |
-| 12 | `AsyncBackend` trait + `SyncBackendAdapter` behind `async` feature | Pending |
+| Setup | Branch, SPRINT.md, plan doc | ✅ |
+| 1 | `src/ontology/fiber.rs` — FiberId, BindingValue, BindingSet (SR-1/SR-8), FiberBudget (PL-1/PL-2) | ✅ |
+| 2 | `src/ontology/pipeline.rs` — QueryConstraint, ConstrainedQuery, PipelineSession, PipelineStage, PipelineResult | ✅ |
+| 3 | `src/ontology/certificate.rs` — PipelineCertificate (CAS-persisted), AttestationId | ✅ |
+| 4 | `src/ontology/registry.rs` — Resolver trait (Send+Sync), ResolverRegistry (priority dispatch) | ✅ |
+| 5 | `src/ontology/session.rs` — SessionComposer (κ merge, SR-8), ComposedResult | ✅ |
+| 6 | Wire into `src/ontology/mod.rs` + `src/lib.rs` | ✅ |
+| 7 | `src/graph/entity.rs` + `src/storage/content.rs` — Serialize/Deserialize on EntityId, ContentHash | ✅ |
+| 8 | Update README.md with Prism layer docs | ✅ |
+| 9 | Module restructure — `src/codec/`, `src/graph/`, `src/storage/` subdirectories | ✅ |
+| 10 | blake3 migration — replace `sha2` → `blake3` in Cargo.toml + `src/storage/content.rs` | ✅ |
+| 11 | Serde adds — QueryConstraint, ConstrainedQuery, PipelineStage, PipelineResult, FiberBudget, ComposedResult, Direction | ✅ |
+| 12 | `AsyncBackend` trait + `SyncBackendAdapter` — `src/storage/backend.rs`, behind `async` feature | ✅ |
+
+## Gate Results
+
+- [x] `cargo fmt -- --check`
+- [x] `cargo clippy -- -D warnings`
+- [x] `cargo test` — 200 tests, 0 failures
 
 ## Planned: `hologram-network` Integration
 
 See [specs/plan/prism-resolution-layer.md](plan/prism-resolution-layer.md) for full distributed architecture.
 
 Key additions to `hologram-network` (separate sprint):
-- `query/coordinator.rs` — `CoordinatedSession`
-- `query/resolver/` — `RemoteEntityResolver`, `RelationshipIndexResolver`
-- `storage/ris.rs` — Relationship Index Service
-- `query/replication.rs` — commit log CDC replication
-
-## Gate Results
-
-- `cargo fmt -- --check`: Pending
-- `cargo clippy -- -D warnings`: Pending
-- `cargo test`: Pending (200+ tests expected)
+- `hologram-storage` dep with `async` feature
+- `src/query/coordinator.rs` — `CoordinatedSession`
+- `src/query/resolver/entity.rs` — `RemoteEntityResolver`
+- `src/query/resolver/relationship.rs` — `RelationshipIndexResolver`
+- `src/storage/ris.rs` — Relationship Index Service
+- `src/query/replication.rs` — commit log CDC
 
 ## Previous Sprint
 

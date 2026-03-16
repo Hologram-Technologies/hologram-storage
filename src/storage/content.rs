@@ -2,11 +2,10 @@ use std::collections::HashMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 use crate::error::StorageError;
 
-/// SHA-256 content hash.
+/// blake3 content hash.
 #[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ContentHash([u8; 32]);
 
@@ -35,7 +34,7 @@ impl ContentHash {
     }
 }
 
-/// Content-addressing system using SHA-256.
+/// Content-addressing system using blake3.
 ///
 /// Stores content keyed by its hash. Storing the same content
 /// twice is idempotent and returns the same hash.
@@ -57,12 +56,9 @@ impl ContentAddressingSystem {
         }
     }
 
-    /// Compute the SHA-256 hash of the given content.
+    /// Compute the blake3 hash of the given content.
     pub fn hash_content(content: &[u8]) -> ContentHash {
-        let mut hasher = Sha256::new();
-        hasher.update(content);
-        let result = hasher.finalize();
-        ContentHash(result.into())
+        ContentHash(*blake3::hash(content).as_bytes())
     }
 
     /// Store content and return its hash. Idempotent for identical content.

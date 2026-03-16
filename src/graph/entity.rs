@@ -3,8 +3,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::storage::content::ContentHash;
 use super::temporal::Timestamp;
+use crate::storage::content::ContentHash;
 
 /// Content-addressed entity identifier.
 ///

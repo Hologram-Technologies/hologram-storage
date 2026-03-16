@@ -12,7 +12,7 @@ use super::fiber::{BindingSet, BindingValue, FiberBudget, FiberId};
 /// Each constraint defines one fiber in the `FiberBudget`. The pipeline
 /// resolves constraints in stage order: class constraints during Grounding,
 /// property and relationship constraints during Resolving.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub enum QueryConstraint {
     /// Result must be an instance of this class (or a subclass).
     OfClass(ClassId),
@@ -47,7 +47,7 @@ impl QueryConstraint {
 /// *what* results must satisfy and lets the pipeline resolve them progressively.
 /// Each constraint becomes a fiber in the `FiberBudget`. Resolution is complete
 /// (σ = 1) when every fiber is bound.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ConstrainedQuery {
     pub constraints: Vec<QueryConstraint>,
     pub limit: Option<usize>,
@@ -67,8 +67,10 @@ impl ConstrainedQuery {
     }
 
     pub fn with_property(mut self, key: impl Into<String>, value: PropertyValue) -> Self {
-        self.constraints
-            .push(QueryConstraint::HasProperty { key: key.into(), value });
+        self.constraints.push(QueryConstraint::HasProperty {
+            key: key.into(),
+            value,
+        });
         self
     }
 
@@ -112,7 +114,7 @@ impl Default for ConstrainedQuery {
 /// The deterministic stages of a Prism resolution pipeline.
 ///
 /// Transitions are monotonic: a stage can only advance, never retreat.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum PipelineStage {
     /// Routing constraints to resolvers; building the FiberBudget.
     Dispatching,
@@ -131,7 +133,7 @@ pub enum PipelineStage {
 }
 
 /// The outcome of a completed pipeline run.
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct PipelineResult {
     /// Entities satisfying all constraints.
     pub entities: Vec<EntityId>,
@@ -261,10 +263,10 @@ impl<'a> PipelineSession<'a> {
                 QueryConstraint::HasProperty { key, value } => {
                     let mut next = Vec::new();
                     for entity_id in &candidates {
-                        if let Some(snapshot) = self.db.get_entity_snapshot(entity_id)? {
-                            if snapshot.properties.get(key) == Some(value) {
-                                next.push(entity_id.clone());
-                            }
+                        if let Some(snapshot) = self.db.get_entity_snapshot(entity_id)?
+                            && snapshot.properties.get(key) == Some(value)
+                        {
+                            next.push(entity_id.clone());
                         }
                     }
                     self.bindings
@@ -346,8 +348,8 @@ mod tests {
 
     use super::*;
     use crate::graph::entity::PropertyValue;
-    use crate::ontology::class::ClassDefinition;
     use crate::ontology::Ontology;
+    use crate::ontology::class::ClassDefinition;
 
     fn person_ontology() -> Ontology {
         Ontology::new("test").define_class(ClassDefinition::new(ClassId::new("Person")))

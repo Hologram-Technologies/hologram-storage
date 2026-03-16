@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 
-use crate::storage::content::{ContentAddressingSystem, ContentHash};
-use crate::graph::entity::{EntityId, EntitySnapshot, EntityType, PropertyValue};
 use crate::error::StorageError;
 use crate::graph::db::TemporalGraphDb;
+use crate::graph::entity::{EntityId, EntitySnapshot, EntityType, PropertyValue};
 use crate::graph::relationship::{RelationshipId, RelationshipType};
 use crate::graph::temporal::{Clock, CommitData, Timestamp};
 use crate::graph::traversal::{Direction, TraversalQuery, TraversalResult};
+use crate::storage::content::{ContentAddressingSystem, ContentHash};
 
 use super::class::ClassId;
 use super::{Ontology, OntologyId};

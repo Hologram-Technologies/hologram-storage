@@ -102,7 +102,11 @@ impl BindingSet {
         if total == 0 {
             return 1.0;
         }
-        let bound = budget.required().iter().filter(|f| self.is_bound(f)).count();
+        let bound = budget
+            .required()
+            .iter()
+            .filter(|f| self.is_bound(f))
+            .count();
         bound as f32 / total as f32
     }
 
@@ -134,7 +138,7 @@ impl BindingSet {
 ///
 /// **PL_1** — budget conservation: partitioning preserves the total fiber count.
 /// **PL_2** — disjointness: each fiber appears in exactly one lease partition.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct FiberBudget {
     required: HashSet<FiberId>,
 }
@@ -221,19 +225,13 @@ mod tests {
         let mut bs = BindingSet::new();
         assert_eq!(bs.saturation(&budget), 0.0);
 
-        bs.bind(
-            FiberId::new("a"),
-            BindingValue::Class(ClassId::new("X")),
-        )
-        .unwrap();
+        bs.bind(FiberId::new("a"), BindingValue::Class(ClassId::new("X")))
+            .unwrap();
         assert!((bs.saturation(&budget) - 0.5).abs() < f32::EPSILON);
         assert!(!bs.is_saturated(&budget));
 
-        bs.bind(
-            FiberId::new("b"),
-            BindingValue::Class(ClassId::new("Y")),
-        )
-        .unwrap();
+        bs.bind(FiberId::new("b"), BindingValue::Class(ClassId::new("Y")))
+            .unwrap();
         assert!((bs.saturation(&budget) - 1.0).abs() < f32::EPSILON);
         assert!(bs.is_saturated(&budget));
     }
@@ -284,7 +282,10 @@ mod tests {
         let mut seen = HashSet::new();
         for p in &partitions {
             for f in p.required() {
-                assert!(seen.insert(f.clone()), "fiber appears in multiple partitions");
+                assert!(
+                    seen.insert(f.clone()),
+                    "fiber appears in multiple partitions"
+                );
             }
         }
     }

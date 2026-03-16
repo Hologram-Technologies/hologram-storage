@@ -66,8 +66,7 @@ impl ResolverRegistry {
     /// The registry re-sorts on every insertion to maintain priority order.
     pub fn register(mut self, resolver: Box<dyn Resolver>, priority: u32) -> Self {
         self.entries.push(ResolverEntry { resolver, priority });
-        self.entries
-            .sort_by(|a, b| b.priority.cmp(&a.priority));
+        self.entries.sort_by(|a, b| b.priority.cmp(&a.priority));
         self
     }
 

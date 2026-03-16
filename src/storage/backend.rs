@@ -1,4 +1,6 @@
 use std::collections::HashMap;
+#[cfg(feature = "async")]
+use std::sync::Arc;
 
 use crate::error::StorageError;
 
@@ -60,6 +62,79 @@ impl Backend for InMemoryBackend {
 
     fn size(&self) -> Result<u64, Self::Error> {
         Ok(self.data.len() as u64)
+    }
+}
+
+/// Async variant of [`Backend`] for use in tokio async contexts.
+///
+/// Uses `&self` (not `&mut self`) to allow `Arc`-shared access across tasks.
+/// Implementations must provide interior mutability (e.g. `tokio::sync::Mutex`).
+///
+/// Enabled by the `async` feature flag.
+#[cfg(feature = "async")]
+#[async_trait::async_trait]
+pub trait AsyncBackend: Send + Sync {
+    type Error: std::error::Error + Send + Sync + 'static;
+
+    async fn get(&self, key: &[u8]) -> Result<Option<Vec<u8>>, Self::Error>;
+    async fn put(&self, key: &[u8], value: &[u8]) -> Result<(), Self::Error>;
+    async fn delete(&self, key: &[u8]) -> Result<bool, Self::Error>;
+    async fn exists(&self, key: &[u8]) -> Result<bool, Self::Error>;
+    async fn list_keys(&self) -> Result<Vec<Vec<u8>>, Self::Error>;
+    async fn size(&self) -> Result<u64, Self::Error>;
+}
+
+/// Adapts any synchronous [`Backend`] for use as an [`AsyncBackend`].
+///
+/// Wraps the backend in `Arc<tokio::sync::Mutex<B>>` to provide shared,
+/// concurrent async access. Each call acquires the lock, delegates to the
+/// synchronous backend, then releases it.
+///
+/// Enabled by the `async` feature flag.
+#[cfg(feature = "async")]
+pub struct SyncBackendAdapter<B: Backend> {
+    inner: Arc<tokio::sync::Mutex<B>>,
+}
+
+#[cfg(feature = "async")]
+impl<B: Backend> SyncBackendAdapter<B> {
+    pub fn new(backend: B) -> Self {
+        Self {
+            inner: Arc::new(tokio::sync::Mutex::new(backend)),
+        }
+    }
+}
+
+#[cfg(feature = "async")]
+#[async_trait::async_trait]
+impl<B: Backend + 'static> AsyncBackend for SyncBackendAdapter<B>
+where
+    B::Error: Into<StorageError>,
+{
+    type Error = StorageError;
+
+    async fn get(&self, key: &[u8]) -> Result<Option<Vec<u8>>, StorageError> {
+        self.inner.lock().await.get(key).map_err(Into::into)
+    }
+
+    async fn put(&self, key: &[u8], value: &[u8]) -> Result<(), StorageError> {
+        self.inner.lock().await.put(key, value).map_err(Into::into)
+    }
+
+    async fn delete(&self, key: &[u8]) -> Result<bool, StorageError> {
+        self.inner.lock().await.delete(key).map_err(Into::into)
+    }
+
+    async fn exists(&self, key: &[u8]) -> Result<bool, StorageError> {
+        self.inner.lock().await.exists(key).map_err(Into::into)
+    }
+
+    async fn list_keys(&self) -> Result<Vec<Vec<u8>>, StorageError> {
+        self.inner.lock().await.list_keys().map_err(Into::into)
+    }
+
+    async fn size(&self) -> Result<u64, StorageError> {
+        self.inner.lock().await.size().map_err(Into::into)
     }
 }
 
