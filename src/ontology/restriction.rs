@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::class::ClassId;
 use super::property::PropertyId;
-use crate::entity::PropertyValue;
+use crate::graph::entity::PropertyValue;
 
 /// A restriction applied to a specific class.
 #[derive(Debug, Clone, Serialize, Deserialize)]

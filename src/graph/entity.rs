@@ -3,14 +3,14 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::content::ContentHash;
-use crate::temporal::Timestamp;
+use crate::storage::content::ContentHash;
+use super::temporal::Timestamp;
 
 /// Content-addressed entity identifier.
 ///
 /// Derived from `hash(entity_type + sorted_properties)`.
 /// Same type and properties always produce the same ID (idempotent).
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct EntityId(ContentHash);
 
 impl EntityId {
@@ -91,7 +91,7 @@ pub fn compute_entity_id(
     entity_type: &EntityType,
     properties: &HashMap<String, PropertyValue>,
 ) -> EntityId {
-    use crate::content::ContentAddressingSystem;
+    use crate::storage::content::ContentAddressingSystem;
 
     let payload = EntityIdentityPayload {
         entity_type: entity_type.as_str(),

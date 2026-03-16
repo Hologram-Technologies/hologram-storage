@@ -1,33 +1,20 @@
-pub mod backend;
-pub mod blob;
-pub mod compression;
-pub mod content;
-pub mod context;
-pub mod entity;
+pub mod codec;
 pub mod error;
-pub mod generic;
 pub mod graph;
-pub mod kv;
 pub mod ontology;
-pub mod relationship;
-pub mod serialization;
-pub mod temporal;
-pub mod traversal;
+pub mod storage;
 
-pub use backend::{Backend, InMemoryBackend};
-pub use blob::{BlobId, BlobStorage};
-pub use compression::NativeCompression;
-pub use content::{ContentAddressingSystem, ContentHash};
-pub use context::{Context, ContextDatabase};
-pub use entity::{Entity, EntityId, EntitySnapshot, EntityType, PropertyValue};
+pub use codec::{NativeCompression, RkyvStrategy, SerializationStrategy};
 pub use error::{ErrorCategory, StorageError};
-pub use generic::{InMemoryGenericStorage, TypeGenericStorage};
 pub use graph::TemporalGraphDb;
-pub use kv::KvStorage;
-pub use relationship::{Relationship, RelationshipId, RelationshipSnapshot, RelationshipType};
-pub use serialization::{RkyvStrategy, SerializationStrategy};
-pub use temporal::{Clock, CommitData, CommitOperation, SystemClock, TestClock, Timestamp};
-pub use traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
+pub use graph::entity::{Entity, EntityId, EntitySnapshot, EntityType, PropertyValue};
+pub use graph::relationship::{Relationship, RelationshipId, RelationshipSnapshot, RelationshipType};
+pub use graph::temporal::{Clock, CommitData, CommitOperation, SystemClock, TestClock, Timestamp};
+pub use graph::traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
+pub use storage::{
+    Backend, BlobId, BlobStorage, ContentAddressingSystem, ContentHash, Context, ContextDatabase,
+    InMemoryBackend, InMemoryGenericStorage, KvStorage, TypeGenericStorage,
+};
 
 // Ontology semantic layer
 pub use ontology::{
@@ -36,3 +23,10 @@ pub use ontology::{
     PropertyCharacteristic, PropertyId, Restriction, Violation, ViolationKind,
 };
 pub use ontology::{Ontology, OntologyId};
+
+// Prism resolution layer
+pub use ontology::{
+    AttestationId, BindingSet, BindingValue, ComposedResult, ConstrainedQuery, FiberBudget,
+    FiberId, PipelineCertificate, PipelineResult, PipelineSession, PipelineStage,
+    QueryConstraint, Resolver, ResolverRegistry, SessionComposer,
+};

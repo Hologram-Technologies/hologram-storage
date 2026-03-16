@@ -1,25 +1,35 @@
+pub mod certificate;
 pub mod class;
 pub mod db;
+pub mod fiber;
 pub mod inference;
+pub mod pipeline;
 pub mod property;
+pub mod registry;
 pub mod restriction;
+pub mod session;
 pub mod validation;
 
+pub use certificate::{AttestationId, PipelineCertificate};
 pub use class::{ClassDefinition, ClassId};
 pub use db::OntologicalGraphDb;
+pub use fiber::{BindingSet, BindingValue, FiberBudget, FiberId};
 pub use inference::InferenceEngine;
+pub use pipeline::{ConstrainedQuery, PipelineResult, PipelineSession, PipelineStage, QueryConstraint};
 pub use property::{
     CardinalityConstraint, DataPropertyDefinition, DataType, ObjectPropertyDefinition,
     PropertyCharacteristic, PropertyId,
 };
+pub use registry::{Resolver, ResolverRegistry};
 pub use restriction::{ClassRestriction, Restriction};
+pub use session::{ComposedResult, SessionComposer};
 pub use validation::{OntologyValidator, Violation, ViolationKind};
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
-use crate::content::{ContentAddressingSystem, ContentHash};
+use crate::storage::content::{ContentAddressingSystem, ContentHash};
 use crate::error::StorageError;
 
 /// Content-addressed identifier for a stored ontology snapshot.

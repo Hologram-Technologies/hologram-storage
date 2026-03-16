@@ -1,17 +1,17 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use crate::content::{ContentAddressingSystem, ContentHash};
-use crate::context::{Context, ContextDatabase};
-use crate::entity::{
+use crate::storage::content::{ContentAddressingSystem, ContentHash};
+use crate::storage::context::{Context, ContextDatabase};
+use super::entity::{
     Entity, EntityId, EntitySnapshot, EntityType, PropertyValue, compute_entity_id,
 };
 use crate::error::StorageError;
-use crate::kv::KvStorage;
-use crate::relationship::{
+use crate::storage::kv::KvStorage;
+use super::relationship::{
     Relationship, RelationshipId, RelationshipSnapshot, RelationshipType, compute_relationship_id,
 };
-use crate::temporal::{Clock, CommitData, CommitOperation, SystemClock, Timestamp};
-use crate::traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
+use super::temporal::{Clock, CommitData, CommitOperation, SystemClock, Timestamp};
+use super::traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
 
 /// Temporal knowledge graph database.
 ///
@@ -852,7 +852,7 @@ impl TemporalGraphDb {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::temporal::TestClock;
+    use crate::graph::temporal::TestClock;
 
     fn create_test_db() -> TemporalGraphDb {
         TemporalGraphDb::with_clock(Box::new(TestClock::new(1_000_000)))
