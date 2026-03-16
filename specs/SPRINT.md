@@ -36,12 +36,14 @@ Implements the Prism algebraic resolution layer (derived from the Prism JSON-LD 
 See [specs/plan/prism-resolution-layer.md](plan/prism-resolution-layer.md) for full distributed architecture.
 
 Key additions to `hologram-network` (separate sprint):
-- `hologram-storage` dep with `async` feature
-- `src/query/coordinator.rs` — `CoordinatedSession`
-- `src/query/resolver/entity.rs` — `RemoteEntityResolver`
-- `src/query/resolver/relationship.rs` — `RelationshipIndexResolver`
-- `src/storage/ris.rs` — Relationship Index Service
-- `src/query/replication.rs` — commit log CDC
+
+- [ ] Add `hologram-storage` dep with `async` feature to `hologram-network/Cargo.toml`
+- [ ] `src/query/mod.rs` — query module scaffold
+- [ ] `src/query/coordinator.rs` — `CoordinatedSession` (async `PipelineSession` analog)
+- [ ] `src/query/resolver/entity.rs` — `RemoteEntityResolver` (OfClass, HasProperty)
+- [ ] `src/query/resolver/relationship.rs` — `RelationshipIndexResolver` (RelatedTo → RIS)
+- [ ] `src/storage/ris.rs` — Relationship Index Service (KvStorage + ContextDatabase)
+- [ ] `src/query/replication.rs` — commit log CDC (CreateRelationship/DeleteRelationship)
 
 ## Previous Sprint
 
