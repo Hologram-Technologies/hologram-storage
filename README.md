@@ -2,6 +2,19 @@
 
 A content-addressed, temporal knowledge graph database with an OWL-inspired ontology layer and a Prism algebraic resolution runtime. Built for the UOR platform, where data is physically separated by ontological class into per-class CAS (Content Addressing System) partitions.
 
+## Repository gates
+
+This repository follows a model-first conformance workflow. Capabilities are
+registered in `model/ids.toml`, described by tagged Gherkin scenarios under
+`features/suites/`, and exercised by tests whose names end in the matching ID.
+`CONFORMANCE.md` is generated from the model.
+
+```sh
+just vv          # formatting, model, lint, tests, features, and BDD
+just model-write # regenerate CONFORMANCE.md after model changes
+just deny        # optional cargo-deny dependency audit
+```
+
 ## Architecture
 
 ```

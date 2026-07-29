@@ -1,0 +1,91 @@
+spec = "hologram-storage-ledger-v1"
+
+[[claim]]
+id = "HS-01"
+level = "build"
+feature = "storage"
+statement = "Content-addressed storage returns deterministic hashes and exact retrieval."
+
+[[claim]]
+id = "HS-02"
+level = "build"
+feature = "storage"
+statement = "Native compression round-trips bytes without corruption."
+
+[[claim]]
+id = "HS-03"
+level = "build"
+feature = "storage"
+statement = "The byte backend preserves values and reports key state."
+
+[[claim]]
+id = "HS-04"
+level = "build"
+feature = "storage"
+statement = "Blob storage assigns identifiers and retrieves the original bytes."
+
+[[claim]]
+id = "HS-05"
+level = "build"
+feature = "storage"
+statement = "Context metadata remains associated with its stored value."
+
+[[claim]]
+id = "HS-06"
+level = "build"
+feature = "storage"
+statement = "Type-generic storage supports typed insertion and retrieval."
+
+[[claim]]
+id = "HS-13"
+level = "build"
+feature = "storage"
+statement = "The serialization strategy is deterministic and reversible."
+
+[[claim]]
+id = "HS-14"
+level = "build"
+feature = "storage"
+statement = "Storage errors expose stable categories and descriptive messages."
+
+[[claim]]
+id = "HS-07"
+level = "build"
+feature = "graph"
+statement = "The temporal graph creates entities and records a commit head."
+
+[[claim]]
+id = "HS-08"
+level = "build"
+feature = "graph"
+statement = "Graph updates create versions while preserving entity history."
+
+[[claim]]
+id = "HS-09"
+level = "build"
+feature = "graph"
+statement = "Graph traversal follows typed relationships from a starting entity."
+
+[[claim]]
+id = "HS-10"
+level = "build"
+feature = "ontology"
+statement = "Concrete ontology classes receive independent CAS partitions."
+
+[[claim]]
+id = "HS-11"
+level = "build"
+feature = "ontology"
+statement = "Ontology inference recognizes transitive subclass relationships."
+
+[[claim]]
+id = "HS-12"
+level = "build"
+feature = "ontology"
+statement = "The Prism pipeline resolves a constrained class query to completion."
+
+[[claim]]
+id = "HS-15"
+level = "build"
+feature = "ontology"
+statement = "The storage, codec, graph, and query layers compose as one stack."
