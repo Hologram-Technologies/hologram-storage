@@ -95,3 +95,9 @@ id = "HS-16"
 level = "build"
 suite = "graph"
 statement = "Live graph records and identifiers serialize and deserialize losslessly."
+
+[[id]]
+id = "HS-17"
+level = "build"
+suite = "graph"
+statement = "The temporal graph publishes a commit event to subscribers on each mutation."

@@ -25,3 +25,9 @@ Feature: Temporal graph
     Given a temporal graph contains a relationship between two entities
     When the live entity and relationship records are serialized and deserialized
     Then the decoded records match the originals
+
+  @HS-17 @build
+  Scenario: The temporal graph publishes a commit event to subscribers on each mutation
+    Given a subscriber is attached to the temporal graph commit log
+    When an entity is created and then updated
+    Then the subscriber receives one commit event per mutation

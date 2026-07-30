@@ -11,7 +11,9 @@ pub use graph::entity::{Entity, EntityId, EntitySnapshot, EntityType, PropertyVa
 pub use graph::relationship::{
     Relationship, RelationshipId, RelationshipSnapshot, RelationshipType,
 };
-pub use graph::temporal::{Clock, CommitData, CommitOperation, SystemClock, TestClock, Timestamp};
+pub use graph::temporal::{
+    Clock, CommitData, CommitEvent, CommitOperation, SystemClock, TestClock, Timestamp,
+};
 pub use graph::traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
 #[cfg(feature = "async")]
 pub use storage::{AsyncBackend, SyncBackendAdapter};

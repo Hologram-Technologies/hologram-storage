@@ -6,7 +6,7 @@ use super::entity::{
 use super::relationship::{
     Relationship, RelationshipId, RelationshipSnapshot, RelationshipType, compute_relationship_id,
 };
-use super::temporal::{Clock, CommitData, CommitOperation, SystemClock, Timestamp};
+use super::temporal::{Clock, CommitData, CommitEvent, CommitOperation, SystemClock, Timestamp};
 use super::traversal::{Direction, PathStep, TraversalQuery, TraversalResult};
 use crate::error::StorageError;
 use crate::storage::content::{ContentAddressingSystem, ContentHash};
@@ -33,6 +33,7 @@ pub struct TemporalGraphDb {
     head_commit: Option<ContentHash>,
     clock: Box<dyn Clock>,
     next_relationship_nonce: u64,
+    commit_subscribers: Vec<std::sync::mpsc::Sender<CommitEvent>>,
 }
 
 impl Default for TemporalGraphDb {
@@ -58,6 +59,7 @@ impl TemporalGraphDb {
             head_commit: None,
             clock,
             next_relationship_nonce: 0,
+            commit_subscribers: Vec::new(),
         }
     }
 
@@ -754,6 +756,17 @@ impl TemporalGraphDb {
         self.head_commit.as_ref()
     }
 
+    /// Subscribe to the commit log. Returns a receiver yielding a `CommitEvent`
+    /// for every commit created after this call, in commit order. External
+    /// observers (e.g. a replication or relationship-index service) use this to
+    /// follow mutations without polling. Receivers whose consumer has been
+    /// dropped are pruned on the next commit.
+    pub fn subscribe_commits(&mut self) -> std::sync::mpsc::Receiver<CommitEvent> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.commit_subscribers.push(tx);
+        rx
+    }
+
     // ---------------------------------------------------------------
     // Internal helpers
     // ---------------------------------------------------------------
@@ -780,6 +793,16 @@ impl TemporalGraphDb {
 
         self.commit_log.push(hash.clone());
         self.head_commit = Some(hash.clone());
+
+        if !self.commit_subscribers.is_empty() {
+            let event = CommitEvent {
+                commit_hash: hash.clone(),
+                commit: commit.clone(),
+            };
+            self.commit_subscribers
+                .retain(|tx| tx.send(event.clone()).is_ok());
+        }
+
         Ok(hash)
     }
 
@@ -1591,5 +1614,43 @@ mod distribution_seam_tests {
         assert_eq!(rel_back.source, rel.source);
         assert_eq!(rel_back.target, rel.target);
         assert_eq!(serde_json::to_vec(&rel_back).unwrap(), rel_bytes);
+    }
+
+    #[test]
+    fn commit_log_publishes_events_to_subscribers_hs_17() {
+        let mut graph = TemporalGraphDb::new();
+        let rx = graph.subscribe_commits();
+
+        // A create publishes exactly one event carrying a CreateEntity op.
+        let id = graph
+            .create_entity(EntityType::new("Doc"), HashMap::new(), "bdd", "create")
+            .unwrap();
+        let event = rx.try_recv().expect("create publishes a commit event");
+        assert_eq!(event.commit_hash, *graph.head_commit().unwrap());
+        assert!(matches!(
+            event.commit.operations.as_slice(),
+            [CommitOperation::CreateEntity { .. }]
+        ));
+
+        // An idempotent re-create performs no commit, so nothing is published.
+        let _ = graph
+            .create_entity(EntityType::new("Doc"), HashMap::new(), "bdd", "create")
+            .unwrap();
+        assert!(rx.try_recv().is_err(), "idempotent create must not publish");
+
+        // A distinct mutation publishes the next event.
+        graph
+            .update_entity(
+                &id,
+                HashMap::from([("v".into(), PropertyValue::Integer(1))]),
+                "bdd",
+                "update",
+            )
+            .unwrap();
+        let event = rx.try_recv().expect("update publishes a commit event");
+        assert!(matches!(
+            event.commit.operations.as_slice(),
+            [CommitOperation::UpdateEntity { .. }]
+        ));
     }
 }

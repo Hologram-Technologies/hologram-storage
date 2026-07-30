@@ -23,6 +23,7 @@ Every registered ID has a Gherkin scenario and an executable test.
 | `HS-12` | `build` | `ontology` | The Prism pipeline resolves a constrained class query to completion. |
 | `HS-15` | `build` | `ontology` | The storage, codec, graph, and query layers compose as one stack. |
 | `HS-16` | `build` | `graph` | Live graph records and identifiers serialize and deserialize losslessly. |
+| `HS-17` | `build` | `graph` | The temporal graph publishes a commit event to subscribers on each mutation. |
 
 ## Evidence levels
 
