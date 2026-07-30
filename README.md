@@ -40,6 +40,27 @@ The `codec` primitives are self-contained building blocks — the CAS stores raw
 bytes and does not compress on its own. Every mutation creates an immutable,
 content-addressed snapshot. Old data is never overwritten. The full history of every entity and relationship is preserved and queryable by version number or timestamp.
 
+## Distribution
+
+`hologram-storage` is a **single-node library by design.** Multi-node concerns —
+replication (RF=3 triplication), sharding, distributed query, and compute — live
+in the sibling [`hologram-network`](https://github.com/Hologram-Technologies/hologram-network)
+crate, which depends on this one. No node, cluster, or replication concept exists
+in this crate, and none is planned to.
+
+The seam between the two layers is the byte-level **`AsyncBackend`** trait (`async`
+feature). `hologram-network` supplies a *replicated* backend that implements
+`AsyncBackend`, so a backend-generic CAS/graph triplicates transparently when
+configured with it — the distribution logic stays entirely network-side.
+
+> **Status: planned, not yet implemented.** The design for genuine durable RF=3
+> replication (quorum writes, a library-owned node runtime, anti-entropy, hinted
+> handoff, and a real QUIC transport) is captured in
+> [`docs/superpowers/specs/2026-07-29-distributed-triplication-design.md`](docs/superpowers/specs/2026-07-29-distributed-triplication-design.md),
+> tracked by epics [hologram-storage#5](https://github.com/Hologram-Technologies/hologram-storage/issues/5)
+> (storage seams) and [hologram-network#10](https://github.com/Hologram-Technologies/hologram-network/issues/10)
+> (distributed layer).
+
 ## Quick Start
 
 Requires Rust edition 2024 (MSRV 1.89).
