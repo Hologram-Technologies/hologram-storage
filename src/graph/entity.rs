@@ -162,7 +162,7 @@ mod tests {
         let vals = vec![
             PropertyValue::String("hello".into()),
             PropertyValue::Integer(42),
-            PropertyValue::Float(3.14),
+            PropertyValue::Float(std::f64::consts::PI),
             PropertyValue::Boolean(true),
             PropertyValue::Bytes(vec![1, 2, 3]),
             PropertyValue::List(vec![PropertyValue::Integer(1)]),

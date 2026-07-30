@@ -1,3 +1,12 @@
-/target
+# Build output.
+/target/
+**/target/
+
+# Local tooling and editor noise.
 .lexicon
 .claude/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

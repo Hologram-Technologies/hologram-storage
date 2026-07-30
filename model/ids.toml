@@ -1,0 +1,91 @@
+spec = "hologram-storage-conformance-v1"
+
+[[id]]
+id = "HS-01"
+level = "build"
+suite = "storage"
+statement = "Content-addressed storage returns deterministic hashes and exact retrieval."
+
+[[id]]
+id = "HS-02"
+level = "build"
+suite = "storage"
+statement = "Native compression round-trips bytes without corruption."
+
+[[id]]
+id = "HS-03"
+level = "build"
+suite = "storage"
+statement = "The byte backend preserves values and reports key state."
+
+[[id]]
+id = "HS-04"
+level = "build"
+suite = "storage"
+statement = "Blob storage assigns identifiers and retrieves the original bytes."
+
+[[id]]
+id = "HS-05"
+level = "build"
+suite = "storage"
+statement = "Context metadata remains associated with its stored value."
+
+[[id]]
+id = "HS-06"
+level = "build"
+suite = "storage"
+statement = "Type-generic storage supports typed insertion and retrieval."
+
+[[id]]
+id = "HS-13"
+level = "build"
+suite = "storage"
+statement = "The serialization strategy is deterministic and reversible."
+
+[[id]]
+id = "HS-14"
+level = "build"
+suite = "storage"
+statement = "Storage errors expose stable categories and descriptive messages."
+
+[[id]]
+id = "HS-07"
+level = "build"
+suite = "graph"
+statement = "The temporal graph creates entities and records a commit head."
+
+[[id]]
+id = "HS-08"
+level = "build"
+suite = "graph"
+statement = "Graph updates create versions while preserving entity history."
+
+[[id]]
+id = "HS-09"
+level = "build"
+suite = "graph"
+statement = "Graph traversal follows typed relationships from a starting entity."
+
+[[id]]
+id = "HS-10"
+level = "build"
+suite = "ontology"
+statement = "Concrete ontology classes receive independent CAS partitions."
+
+[[id]]
+id = "HS-11"
+level = "build"
+suite = "ontology"
+statement = "Ontology inference recognizes transitive subclass relationships."
+
+[[id]]
+id = "HS-12"
+level = "build"
+suite = "ontology"
+statement = "The Prism pipeline resolves a constrained class query to completion."
+
+[[id]]
+id = "HS-15"
+level = "build"
+suite = "ontology"
+statement = "The storage, codec, graph, and query layers compose as one stack."

@@ -2,6 +2,19 @@
 
 A content-addressed, temporal knowledge graph database with an OWL-inspired ontology layer and a Prism algebraic resolution runtime. Built for the UOR platform, where data is physically separated by ontological class into per-class CAS (Content Addressing System) partitions.
 
+## Repository gates
+
+This repository follows a model-first conformance workflow. Capabilities are
+registered in `model/ids.toml`, described by tagged Gherkin scenarios under
+`features/suites/`, and exercised by tests whose names end in the matching ID.
+`CONFORMANCE.md` is generated from the model.
+
+```sh
+just vv          # formatting, model, lint, tests, features, and BDD
+just model-write # regenerate CONFORMANCE.md after model changes
+just deny        # optional cargo-deny dependency audit
+```
+
 ## Architecture
 
 ```
@@ -18,14 +31,18 @@ A content-addressed, temporal knowledge graph database with an OWL-inspired onto
                     /           |            \
     ContentAddressingSystem  ContextDatabase  KvStorage
          (blake3 CAS)       (HEAD pointers)  (indexes)
-              |
-        NativeCompression
-          (flate2 deflate)
+
+    codec (standalone primitives): NativeCompression (flate2 deflate)
+                                   RkyvStrategy (rkyv 0.8 zero-copy)
 ```
 
-Every mutation creates an immutable, content-addressed snapshot. Old data is never overwritten. The full history of every entity and relationship is preserved and queryable by version number or timestamp.
+The `codec` primitives are self-contained building blocks — the CAS stores raw
+bytes and does not compress on its own. Every mutation creates an immutable,
+content-addressed snapshot. Old data is never overwritten. The full history of every entity and relationship is preserved and queryable by version number or timestamp.
 
 ## Quick Start
+
+Requires Rust edition 2024 (MSRV 1.89).
 
 ```toml
 # Cargo.toml
@@ -107,7 +124,7 @@ let result = db.traverse(TraversalQuery {
     start: alice_id.clone(),
     direction: Direction::Outgoing,
     relationship_filter: None,
-    max_depth: Some(3),
+    max_depth: 3,
     entity_type_filter: None,
 }).unwrap();
 ```
@@ -278,8 +295,10 @@ println!("Composed {} sessions, avg σ = {:.2}", composed.session_count, compose
 Register domain-specific handlers that the pipeline's Dispatching stage routes to. Higher priority wins when multiple resolvers can handle the same constraint:
 
 ```rust
-use hologram_storage::{Resolver, ResolverRegistry, QueryConstraint, OntologicalGraphDb};
-use hologram_storage::fiber::BindingSet;
+use hologram_storage::{
+    Resolver, ResolverRegistry, QueryConstraint, OntologicalGraphDb,
+    BindingSet, EntityId, StorageError,
+};
 
 struct MyClassResolver;
 
@@ -304,48 +323,53 @@ let registry = ResolverRegistry::new()
 
 ## Module Reference
 
+Every public type below is also re-exported at the crate root, so
+`use hologram_storage::Backend;` works regardless of the module path shown.
+The `Module` column gives the canonical path within the crate.
+
 ### Core Storage Primitives
 
 | Module | Type | Description |
 |--------|------|-------------|
-| `backend` | `Backend` trait | Low-level byte-oriented `get`/`put`/`delete`/`exists` |
-| `backend` | `InMemoryBackend` | HashMap-backed implementation |
-| `backend` | `AsyncBackend` trait | Async variant of `Backend` with `&self` for `Arc`-shared access (`async` feature) |
-| `backend` | `SyncBackendAdapter<B>` | Wraps any `Backend` in `tokio::sync::Mutex` to implement `AsyncBackend` (`async` feature) |
-| `blob` | `BlobStorage` | Binary blob storage with auto-incrementing `BlobId` |
-| `content` | `ContentAddressingSystem` | blake3 content-addressed immutable storage |
-| `content` | `ContentHash` | 32-byte blake3 hash wrapper |
-| `compression` | `NativeCompression` | Deterministic deflate compression via flate2 |
-| `kv` | `KvStorage<K, V>` | Generic typed key-value store |
-| `generic` | `TypeGenericStorage<K, V>` | Trait for type-generic storage with iterators |
-| `context` | `ContextDatabase<K, V>` | Value storage with per-key isolated metadata (`Context`) |
-| `serialization` | `SerializationStrategy` | Trait with `RkyvStrategy` implementation (rkyv 0.8) |
+| `storage::backend` | `Backend` trait | Low-level byte-oriented `get`/`put`/`delete`/`exists`/`list_keys`/`clear`/`size` |
+| `storage::backend` | `InMemoryBackend` | HashMap-backed implementation |
+| `storage::backend` | `AsyncBackend` trait | Async variant of `Backend` with `&self` for `Arc`-shared access (`async` feature) |
+| `storage::backend` | `SyncBackendAdapter<B>` | Wraps any `Backend` in `Arc<tokio::sync::Mutex>` to implement `AsyncBackend` (`async` feature) |
+| `storage::blob` | `BlobStorage` | Binary blob storage with auto-incrementing `BlobId` |
+| `storage::content` | `ContentAddressingSystem` | blake3 content-addressed immutable storage |
+| `storage::content` | `ContentHash` | 32-byte blake3 hash wrapper |
+| `codec::compression` | `NativeCompression` | Deterministic deflate compression via flate2 |
+| `storage::kv` | `KvStorage<K, V>` | Generic typed key-value store |
+| `storage::generic` | `TypeGenericStorage<K, V>` | Trait for type-generic storage with iterators; `InMemoryGenericStorage<K, V>` implements it |
+| `storage::context` | `ContextDatabase<K, V>` | Value storage with per-key isolated metadata (`Context`) |
+| `codec::serialization` | `SerializationStrategy` | Trait with `RkyvStrategy` implementation (rkyv 0.8) |
 
 ### Entity & Relationship Model
 
 | Module | Type | Description |
 |--------|------|-------------|
-| `entity` | `EntityId` | Content-addressed identifier: `hash(type + sorted_properties)` |
-| `entity` | `EntityType` | Classification label (string wrapper) |
-| `entity` | `PropertyValue` | Enum: `String`, `Integer`, `Float`, `Boolean`, `Bytes`, `List` |
-| `entity` | `EntitySnapshot` | Immutable versioned entity state stored in CAS |
-| `entity` | `Entity` | Live record with HEAD hash pointer |
-| `relationship` | `RelationshipId` | Content-addressed with nonce for multi-edge support |
-| `relationship` | `RelationshipType` | Semantic edge label |
-| `relationship` | `Relationship` | Live record with source, target, HEAD hash |
+| `graph::entity` | `EntityId` | Content-addressed identifier: `hash(type + sorted_properties)` |
+| `graph::entity` | `EntityType` | Classification label (string wrapper) |
+| `graph::entity` | `PropertyValue` | Enum: `String`, `Integer`, `Float`, `Boolean`, `Bytes`, `List` |
+| `graph::entity` | `EntitySnapshot` | Immutable versioned entity state stored in CAS |
+| `graph::entity` | `Entity` | Live record with HEAD hash pointer |
+| `graph::relationship` | `RelationshipId` | Content-addressed with nonce for multi-edge support |
+| `graph::relationship` | `RelationshipType` | Semantic edge label |
+| `graph::relationship` | `Relationship` | Live record with source, target, HEAD hash |
+| `graph::relationship` | `RelationshipSnapshot` | Immutable versioned relationship state stored in CAS |
 
 ### Temporal Graph Database
 
 | Module | Type | Description |
 |--------|------|-------------|
-| `graph` | `TemporalGraphDb` | Full graph engine composing CAS + ContextDatabase + KvStorage |
-| `temporal` | `Timestamp` | Nanosecond-precision time point |
-| `temporal` | `CommitData` | Immutable commit record (parent, timestamp, author, ops) |
-| `temporal` | `CommitOperation` | Create/Update/Delete for entities and relationships |
-| `temporal` | `Clock` trait | Time source abstraction (`SystemClock`, `TestClock`) |
-| `traversal` | `TraversalQuery` | BFS config: start, direction, filters, max depth |
-| `traversal` | `TraversalResult` | Paths and visited entity set |
-| `traversal` | `Direction` | `Outgoing`, `Incoming`, `Both` |
+| `graph::db` | `TemporalGraphDb` | Full graph engine composing CAS + ContextDatabase + KvStorage |
+| `graph::temporal` | `Timestamp` | Nanosecond-precision time point |
+| `graph::temporal` | `CommitData` | Immutable commit record (parent, timestamp, author, ops) |
+| `graph::temporal` | `CommitOperation` | Create/Update/Delete for entities and relationships |
+| `graph::temporal` | `Clock` trait | Time source abstraction (`SystemClock`, `TestClock`) |
+| `graph::traversal` | `TraversalQuery` | BFS config: start, direction, filters, `max_depth: usize` |
+| `graph::traversal` | `TraversalResult` | Paths and visited entity set |
+| `graph::traversal` | `Direction` | `Outgoing`, `Incoming`, `Both` |
 
 ### Ontology Semantic Layer
 
