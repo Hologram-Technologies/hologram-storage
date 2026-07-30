@@ -19,3 +19,9 @@ Feature: Temporal graph
     Given a graph contains two related entities
     When an outgoing traversal starts at the first entity
     Then the second entity is returned at the expected depth
+
+  @HS-16 @build
+  Scenario: Live graph records and identifiers serialize and deserialize losslessly
+    Given a temporal graph contains a relationship between two entities
+    When the live entity and relationship records are serialized and deserialized
+    Then the decoded records match the originals

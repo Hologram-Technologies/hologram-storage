@@ -68,7 +68,7 @@ pub struct EntitySnapshot {
 
 /// Live entity record pointing to the current HEAD snapshot.
 /// Stored in ContextDatabase.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Entity {
     pub id: EntityId,
     pub entity_type: EntityType,

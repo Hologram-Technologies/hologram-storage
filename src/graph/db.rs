@@ -1543,3 +1543,53 @@ mod tests {
         assert_eq!(knows.len(), 1);
     }
 }
+
+#[cfg(test)]
+mod distribution_seam_tests {
+    use super::*;
+
+    #[test]
+    fn live_records_serialize_losslessly_hs_16() {
+        let mut graph = TemporalGraphDb::new();
+        let a = graph
+            .create_entity(EntityType::new("Person"), HashMap::new(), "bdd", "a")
+            .unwrap();
+        let b = graph
+            .create_entity(EntityType::new("Person"), HashMap::new(), "bdd", "b")
+            .unwrap();
+        let rel_id = graph
+            .create_relationship(
+                RelationshipType::new("KNOWS"),
+                a.clone(),
+                b.clone(),
+                HashMap::new(),
+                "default",
+                "bdd",
+                "a knows b",
+            )
+            .unwrap();
+
+        // Entity round-trips losslessly.
+        let entity = graph.get_entity(&a).unwrap().expect("entity exists");
+        let entity_bytes = serde_json::to_vec(entity).unwrap();
+        let entity_back: Entity = serde_json::from_slice(&entity_bytes).unwrap();
+        assert_eq!(entity_back.id, entity.id);
+        assert_eq!(serde_json::to_vec(&entity_back).unwrap(), entity_bytes);
+
+        // RelationshipId round-trips losslessly.
+        let rid_bytes = serde_json::to_vec(&rel_id).unwrap();
+        let rid_back: RelationshipId = serde_json::from_slice(&rid_bytes).unwrap();
+        assert_eq!(rid_back.as_hash(), rel_id.as_hash());
+
+        // Relationship round-trips losslessly.
+        let rel = graph
+            .get_relationship(&rel_id)
+            .unwrap()
+            .expect("relationship exists");
+        let rel_bytes = serde_json::to_vec(rel).unwrap();
+        let rel_back: Relationship = serde_json::from_slice(&rel_bytes).unwrap();
+        assert_eq!(rel_back.source, rel.source);
+        assert_eq!(rel_back.target, rel.target);
+        assert_eq!(serde_json::to_vec(&rel_back).unwrap(), rel_bytes);
+    }
+}

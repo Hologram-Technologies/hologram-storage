@@ -89,3 +89,9 @@ id = "HS-15"
 level = "build"
 suite = "ontology"
 statement = "The storage, codec, graph, and query layers compose as one stack."
+
+[[id]]
+id = "HS-16"
+level = "build"
+suite = "graph"
+statement = "Live graph records and identifiers serialize and deserialize losslessly."
