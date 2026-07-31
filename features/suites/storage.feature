@@ -50,3 +50,9 @@ Feature: Storage primitives
     Given a recoverable storage error is constructed
     When its category and display text are inspected
     Then the category and message identify the failure
+
+  @HS-18 @build
+  Scenario: The content-addressing system is generic over a pluggable byte backend
+    Given a content-addressing system built over an explicit backend
+    When content is stored and retrieved through it
+    Then the bytes round-trip and the store reports the content present

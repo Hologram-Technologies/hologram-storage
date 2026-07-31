@@ -22,6 +22,7 @@ Every registered ID has a Gherkin scenario and an executable test.
 | `HS-11` | `build` | `ontology` | Ontology inference recognizes transitive subclass relationships. |
 | `HS-12` | `build` | `ontology` | The Prism pipeline resolves a constrained class query to completion. |
 | `HS-15` | `build` | `ontology` | The storage, codec, graph, and query layers compose as one stack. |
+| `HS-18` | `build` | `storage` | The content-addressing system is generic over a pluggable byte backend. |
 
 ## Evidence levels
 

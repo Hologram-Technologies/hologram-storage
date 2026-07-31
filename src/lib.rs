@@ -17,7 +17,7 @@ pub use graph::traversal::{Direction, PathStep, TraversalQuery, TraversalResult}
 pub use storage::{AsyncBackend, SyncBackendAdapter};
 pub use storage::{
     Backend, BlobId, BlobStorage, ContentAddressingSystem, ContentHash, Context, ContextDatabase,
-    InMemoryBackend, InMemoryGenericStorage, KvStorage, TypeGenericStorage,
+    InMemoryBackend, InMemoryGenericStorage, KvStorage, TypeGenericStorage, hash_content,
 };
 
 // Ontology semantic layer

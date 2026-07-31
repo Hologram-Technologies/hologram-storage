@@ -89,3 +89,9 @@ id = "HS-15"
 level = "build"
 suite = "ontology"
 statement = "The storage, codec, graph, and query layers compose as one stack."
+
+[[id]]
+id = "HS-18"
+level = "build"
+suite = "storage"
+statement = "The content-addressing system is generic over a pluggable byte backend."

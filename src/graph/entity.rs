@@ -91,7 +91,7 @@ pub fn compute_entity_id(
     entity_type: &EntityType,
     properties: &HashMap<String, PropertyValue>,
 ) -> EntityId {
-    use crate::storage::content::ContentAddressingSystem;
+    use crate::storage::content::hash_content;
 
     let payload = EntityIdentityPayload {
         entity_type: entity_type.as_str(),
@@ -99,7 +99,7 @@ pub fn compute_entity_id(
     };
     // serde_json with sorted maps for determinism
     let bytes = serde_json::to_vec(&payload).expect("serialization should not fail");
-    let hash = ContentAddressingSystem::hash_content(&bytes);
+    let hash = hash_content(&bytes);
     EntityId::from_hash(hash)
 }
 
