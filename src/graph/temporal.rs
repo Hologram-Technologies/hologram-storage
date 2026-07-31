@@ -2,6 +2,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::storage::content::ContentHash;
+
 /// Monotonic timestamp in nanoseconds from Unix epoch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Timestamp(u64);
@@ -62,6 +64,15 @@ pub struct CommitData {
     pub author: String,
     pub message: String,
     pub operations: Vec<CommitOperation>,
+}
+
+/// A commit paired with its content hash, published to commit-log subscribers.
+/// Carries the full `CommitData` (including per-operation records) so observers
+/// can filter events — e.g. only relationship operations — without a CAS read.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CommitEvent {
+    pub commit_hash: ContentHash,
+    pub commit: CommitData,
 }
 
 /// Injectable clock trait for deterministic testing.

@@ -8,7 +8,7 @@ use super::temporal::Timestamp;
 use crate::storage::content::ContentHash;
 
 /// Content-addressed relationship identifier.
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct RelationshipId(ContentHash);
 
 impl RelationshipId {
@@ -56,7 +56,7 @@ pub struct RelationshipSnapshot {
 }
 
 /// Live relationship record pointing to the current HEAD snapshot.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Relationship {
     pub id: RelationshipId,
     pub relationship_type: RelationshipType,
