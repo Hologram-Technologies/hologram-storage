@@ -91,7 +91,7 @@ pub fn compute_relationship_id(
     context_string: &str,
     nonce: u64,
 ) -> RelationshipId {
-    use crate::storage::content::ContentAddressingSystem;
+    use crate::storage::content::hash_content;
 
     let payload = RelationshipIdentityPayload {
         relationship_type: relationship_type.as_str(),
@@ -102,7 +102,7 @@ pub fn compute_relationship_id(
         nonce,
     };
     let bytes = serde_json::to_vec(&payload).expect("serialization should not fail");
-    let hash = ContentAddressingSystem::hash_content(&bytes);
+    let hash = hash_content(&bytes);
     RelationshipId::from_hash(hash)
 }
 

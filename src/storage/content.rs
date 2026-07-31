@@ -1,9 +1,9 @@
-use std::collections::HashMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
 use crate::error::StorageError;
+use crate::storage::backend::{Backend, InMemoryBackend};
 
 /// blake3 content hash.
 #[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -34,53 +34,68 @@ impl ContentHash {
     }
 }
 
-/// Content-addressing system using blake3.
-///
-/// Stores content keyed by its hash. Storing the same content
-/// twice is idempotent and returns the same hash.
-#[derive(Debug)]
-pub struct ContentAddressingSystem {
-    storage: HashMap<ContentHash, Vec<u8>>,
+/// Compute the blake3 content hash of `content`. Pure; independent of any store.
+pub fn hash_content(content: &[u8]) -> ContentHash {
+    ContentHash(*blake3::hash(content).as_bytes())
 }
 
-impl Default for ContentAddressingSystem {
+/// Content-addressing system over a pluggable byte [`Backend`].
+///
+/// Stores content keyed by its blake3 hash. Storing the same content twice is
+/// idempotent and returns the same hash. Defaults to an in-memory backend; pass
+/// any [`Backend`] via [`ContentAddressingSystem::with_backend`] to make the
+/// snapshot bytes durable or otherwise custom-stored.
+#[derive(Debug)]
+pub struct ContentAddressingSystem<B: Backend = InMemoryBackend> {
+    backend: B,
+}
+
+impl Default for ContentAddressingSystem<InMemoryBackend> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl ContentAddressingSystem {
+impl ContentAddressingSystem<InMemoryBackend> {
+    /// Create an in-memory content-addressing system.
     pub fn new() -> Self {
         Self {
-            storage: HashMap::new(),
+            backend: InMemoryBackend::new(),
         }
     }
+}
 
-    /// Compute the blake3 hash of the given content.
-    pub fn hash_content(content: &[u8]) -> ContentHash {
-        ContentHash(*blake3::hash(content).as_bytes())
+impl<B: Backend> ContentAddressingSystem<B>
+where
+    B::Error: Into<StorageError>,
+{
+    /// Create a content-addressing system over an explicit backend.
+    pub fn with_backend(backend: B) -> Self {
+        Self { backend }
     }
 
     /// Store content and return its hash. Idempotent for identical content.
     pub fn store(&mut self, content: Vec<u8>) -> Result<ContentHash, StorageError> {
-        let hash = Self::hash_content(&content);
-        self.storage.insert(hash.clone(), content);
+        let hash = hash_content(&content);
+        self.backend
+            .put(hash.as_bytes(), &content)
+            .map_err(Into::into)?;
         Ok(hash)
     }
 
     /// Retrieve content by hash.
     pub fn retrieve(&self, hash: &ContentHash) -> Result<Option<Vec<u8>>, StorageError> {
-        Ok(self.storage.get(hash).cloned())
+        self.backend.get(hash.as_bytes()).map_err(Into::into)
     }
 
     /// Check if content exists for the given hash.
     pub fn contains(&self, hash: &ContentHash) -> Result<bool, StorageError> {
-        Ok(self.storage.contains_key(hash))
+        self.backend.exists(hash.as_bytes()).map_err(Into::into)
     }
 
     /// Delete content by hash. Returns `true` if it existed.
     pub fn delete(&mut self, hash: &ContentHash) -> Result<bool, StorageError> {
-        Ok(self.storage.remove(hash).is_some())
+        self.backend.delete(hash.as_bytes()).map_err(Into::into)
     }
 }
 
@@ -99,15 +114,15 @@ mod tests {
     #[test]
     fn hash_determinism() {
         let content = b"deterministic test".to_vec();
-        let h1 = ContentAddressingSystem::hash_content(&content);
-        let h2 = ContentAddressingSystem::hash_content(&content);
+        let h1 = hash_content(&content);
+        let h2 = hash_content(&content);
         assert_eq!(h1, h2);
     }
 
     #[test]
     fn different_content_different_hash() {
-        let h1 = ContentAddressingSystem::hash_content(b"content one");
-        let h2 = ContentAddressingSystem::hash_content(b"content two");
+        let h1 = hash_content(b"content one");
+        let h2 = hash_content(b"content two");
         assert_ne!(h1, h2);
     }
 
@@ -157,8 +172,8 @@ mod tests {
     #[test]
     fn hash_stability_across_instances() {
         let content = b"stable hash test".to_vec();
-        let h1 = ContentAddressingSystem::hash_content(&content);
-        let h2 = ContentAddressingSystem::hash_content(&content);
+        let h1 = hash_content(&content);
+        let h2 = hash_content(&content);
         assert_eq!(h1, h2);
     }
 
@@ -173,7 +188,24 @@ mod tests {
     #[test]
     fn retrieve_nonexistent() {
         let cas = ContentAddressingSystem::new();
-        let hash = ContentAddressingSystem::hash_content(b"not stored");
+        let hash = hash_content(b"not stored");
         assert_eq!(cas.retrieve(&hash).unwrap(), None);
+    }
+
+    #[test]
+    fn generic_over_an_injected_backend_hs_18() {
+        use crate::storage::backend::InMemoryBackend;
+        // Construct over an explicit backend (not the default constructor).
+        let mut cas = ContentAddressingSystem::with_backend(InMemoryBackend::new());
+        let hash = cas.store(b"pluggable backend".to_vec()).unwrap();
+        assert_eq!(
+            cas.retrieve(&hash).unwrap(),
+            Some(b"pluggable backend".to_vec())
+        );
+        assert!(cas.contains(&hash).unwrap());
+        // The free hash_content agrees with what store produced.
+        assert_eq!(hash, hash_content(b"pluggable backend"));
+        assert!(cas.delete(&hash).unwrap());
+        assert!(!cas.contains(&hash).unwrap());
     }
 }

@@ -275,6 +275,25 @@ Result: hand a backend-generic `OntologicalGraphDb` a `ReplicatedStore` and ever
 snapshot it writes is triplicated — with zero distribution code in
 `hologram-storage`.
 
+> **Revision (2026-07-31) — sync/async reconciliation.** Implementation of HS1
+> surfaced that `ContentAddressingSystem` and the whole `TemporalGraphDb` are
+> **synchronous**, while `ReplicatedStore` is **async** (`AsyncBackend`). Backing
+> a sync CAS with an async store is impossible without making the entire graph
+> async (a prohibitively large change). The reconciled design:
+>
+> - **Blob-level RF=3 with synchronous W=2 quorum** uses `ReplicatedStore`
+>   directly (the network tracer bullet) — this is where `AsyncBackend`/quorum
+>   live.
+> - **Graph snapshots** are made *durable* by injecting a synchronous `Backend`
+>   into the backend-generic CAS (HS1), and are *replicated eventually* by
+>   `hologram-network` subscribing to the **HS3 commit-log CDC hook** and copying
+>   the referenced CAS bytes — not by backing the sync CAS with an async store.
+>
+> So the "transparent async injection into the graph" framing above is superseded
+> for the graph path: graph-data replication is CDC-driven and eventual;
+> synchronous quorum stays at the blob level. HS1 becomes generic over the
+> **sync `Backend`** trait (default `InMemoryBackend`).
+
 ---
 
 ## 6. Write & read paths (`ReplicatedStore`)

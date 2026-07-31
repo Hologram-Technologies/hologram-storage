@@ -9,7 +9,7 @@ pub mod kv;
 pub use backend::{AsyncBackend, SyncBackendAdapter};
 pub use backend::{Backend, InMemoryBackend};
 pub use blob::{BlobId, BlobStorage};
-pub use content::{ContentAddressingSystem, ContentHash};
+pub use content::{ContentAddressingSystem, ContentHash, hash_content};
 pub use context::{Context, ContextDatabase};
 pub use generic::{InMemoryGenericStorage, TypeGenericStorage};
 pub use kv::KvStorage;
